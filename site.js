@@ -43,7 +43,7 @@ function light(i){
  el.classList.toggle('lit',+el.dataset.group===i)
  el.setAttribute('aria-pressed',+el.dataset.group===pinned)
  })
- $('.inventory').innerHTML=i<0?'':components.slice(bounds[i],bounds[i+1]).map((name,k)=>`<div><span>${String(bounds[i]+k+1).padStart(2,'0')}</span>${name}</div>`).join('')
+ $('.inventory').textContent=i<0?'':components.slice(bounds[i],bounds[i+1]).join(' ｜ ')
 }
 all('[data-group]').forEach(el=>{
  const i=+el.dataset.group

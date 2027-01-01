@@ -443,3 +443,27 @@ footer{display:grid;grid-template-columns:1fr auto;font-size:14px;padding:20px 6
 }
 
 .deck .showcase .pair[data-topic="3D 列印"] img{object-fit:cover}.deck .showcase .pair[data-topic="裝置草圖"] img{object-fit:contain}.deck .showcase .pair{grid-template-rows:100%}
+
+footer{border:0;justify-content:flex-start;column-gap:2em}
+footer .credits{text-align:left}
+footer a:last-child{margin-left:auto}
+.deck .showcase .strip>.wiring{container-type:size;display:grid;place-items:center;overflow:hidden;position:relative}
+.wiring img{position:absolute;left:50%;top:50%;width:100cqh;height:100cqw;transform:translate(-50%,-50%) rotate(-90deg);object-fit:cover;max-width:none;max-height:none}
+.deck #parts{display:block;padding:clamp(20px,3vw,48px) 5%;overflow:visible}
+#parts .diagram{position:relative;inset:auto;margin:0 auto;width:100%;max-width:min(100%,86svh);z-index:auto}
+#parts .info{padding:0;max-height:none;overflow:visible;margin-top:28px}
+#parts .info h2,#parts .info small{display:inline-block;vertical-align:baseline;margin:0 14px 0 0}
+#parts .parts{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:18px;min-height:0}
+#parts .parts button{display:block;flex:0 0 auto;width:auto;border:0;padding:9px 0;background:none;color:#eee;font-size:clamp(13px,1vw,17px);transition:opacity .2s}
+#parts .parts:has(.lit) button:not(.lit){opacity:.44}
+#parts .parts button.lit{text-decoration:underline;text-underline-offset:6px}
+#parts .inventory{flex:0 0 100%;padding:10px 0 0;min-height:5.4em;font:400 clamp(14px,1vw,17px)/1.75 Arial;color:#ccc;text-wrap:pretty}
+@media(max-width:800px){
+#parts .diagram{max-width:100%}
+#parts .parts{column-gap:18px;row-gap:3px}
+#parts .inventory{min-height:7.8em}
+footer{column-gap:8px}
+}
+
+.flight .panorama span{font-weight:700}
+#parts .inventory{border:0;text-wrap:balance;line-height:1.8}
