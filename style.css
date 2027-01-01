@@ -260,3 +260,13 @@ aside{overflow:hidden}.frame{transition:background .45s,color .45s}
 #about .inside p:last-child{margin-bottom:0}
 @media(max-width:680px){#about .inside{font-size:15px}}
 
+.front,.gallery .inside h3,.steps div{cursor:default}
+.gallery .inside h3{pointer-events:none}
+#about .inside,#stats,#guide,#wheel,#ipo dd{font-family:inherit;font-weight:400;font-size:clamp(14px,1.7vh,22px)}
+#about .inside p{font:inherit;line-height:1.45;color:#f1f1ef}
+@media(max-width:1024px),(max-height:680px),(pointer:coarse){
+#about .inside,#stats,#guide,#wheel,#ipo dd{font-size:15px}
+.steps div:hover p{display:block;grid-column:1/-1}
+.steps div{grid-template-columns:auto 1fr}
+}
+
