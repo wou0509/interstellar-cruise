@@ -391,3 +391,9 @@ aside{position:sticky;top:0;height:100vh}
 .deck .fold dl,.deck .fold dd:last-child{margin-bottom:0}
 }
 
+@media(max-width:1024px),(max-height:680px),(pointer:coarse){
+#journey .steps div.expanded{background:#161616;color:#fff}
+#journey .steps div.expanded img{display:block;position:static;grid-column:1/-1;grid-row:2;justify-self:center;width:min(75%,245px);height:clamp(124px,20svh,190px);margin:18px auto 14px;object-fit:contain;object-position:center;opacity:1;filter:none}
+#journey .steps div.expanded p{grid-row:3;grid-column:1/-1;text-align:center;margin:4px 0 15px;transform:none}
+#journey .steps div:hover strong,#journey .steps div:hover small{transform:none}
+}

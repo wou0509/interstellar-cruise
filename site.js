@@ -151,6 +151,7 @@ all('.gallery').forEach(g=>{
  function refresh(){
  const i=Math.min(n-1,Math.max(0,index()||0))
  const media=strip.children[i]
+ if(g.id==='making')g.querySelector('h3').textContent=media.dataset.topic
  g.style.setProperty('--back','url("'+(media.poster||media.src)+'")')
  if(g.id==="play")$(".caption").innerHTML=["登錄英雄｜將玩具放在平台中央，確認角色的元素。","轉動輪盤｜等輪盤停穩，查看指針指向哪一格。","確認結果｜用旋鈕選出相同的圖示，按下送出。","觀察攻擊方向｜沿著燈條移動的方向，找出受到攻擊的一方。"][i].replace(/(.+)｜(.+)/,"<h3>$1</h3>$2")
  g.querySelector('output').textContent=(i+1)+' / '+n
