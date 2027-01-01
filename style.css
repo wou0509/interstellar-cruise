@@ -270,3 +270,14 @@ aside{overflow:hidden}.frame{transition:background .45s,color .45s}
 .steps div{grid-template-columns:auto 1fr}
 }
 
+.scene.preview{position:absolute;overflow:hidden;justify-content:center}
+.scene.preview>*{visibility:hidden;pointer-events:none}
+.scene.preview::after{content:attr(data-heading);position:absolute;inset:0;display:flex;align-items:center;padding:6%;background:#e5e5e3;color:#313131;font-size:clamp(28px,3vw,68px)}
+.hardware.preview::after,.demoDeck.preview::after{color:white;background:#0b0b0b}
+.columns.reading .steps div{background:#161616;color:white;border-color:#555}
+.columns.reading .steps div :is(img,p){opacity:1;filter:none}
+@media(max-width:1024px),(max-height:680px),(pointer:coarse){
+.scene.preview{position:relative;display:block;height:calc(100svh - 58px)}
+.columns.reading .steps div p{display:block;grid-column:1/-1}
+}
+

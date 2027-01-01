@@ -90,14 +90,15 @@ function reveal(s,on){
  if(v?.matches('video')&&!v.dataset.stopped&&v.paused)v.play().catch(()=>{})
  }
 }
+let wheelPanel=null
 const panels=all('.veil,.fold')
 panels.forEach(s=>{
  reveal(s,false)
- s.onpointermove=e=>{if(e.pointerType==='mouse'&&(mobile.matches||s.matches('.active'))&&!s.matches('.shown,.open'))reveal(s,true)}
- s.onpointerleave=e=>{if(e.pointerType==='mouse')reveal(s,false)}
+ s.onpointermove=e=>{if(e.pointerType==='mouse'&&(e.movementX||e.movementY)&&(mobile.matches||s.matches('.active'))&&!s.matches('.shown,.open'))reveal(s,true)}
+ s.onpointerleave=e=>{if(e.pointerType==='mouse'&&wheelPanel!==s)reveal(s,false)}
 })
 function scrollDetails(){
- if(!mobile.matches)return
+ if(!mobile.matches||wheelPanel)return
  for(const s of panels){
  const r=s.getBoundingClientRect()
  if(r.top<innerHeight*.42&&r.bottom>innerHeight*.38&&!s.matches('.shown,.open'))reveal(s,true)
@@ -134,7 +135,8 @@ function update(){
  document.documentElement.style.setProperty('--f',f)
 
 }
-function jump(hash,smooth=true){
+function jump(hash,smooth=true,byWheel=false){
+ if(!byWheel)clearWheel()
  const i=scenes.findIndex(s=>'#'+s.id===hash)
  const top=hash==='#top'?0:mobile.matches?(scenes[Math.max(0,i)].getBoundingClientRect().top+scrollY-$('aside').offsetHeight):story.offsetTop+Math.max(i,0)*$('.frame').offsetHeight
  scrollTo({top,behavior:smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'})
@@ -185,18 +187,67 @@ addEventListener('keydown',e=>{
  if(g?.matches('.demoDeck,.gallery.shown'))g.querySelectorAll('.pager button')[e.key==='ArrowLeft'?0:1].click()
 })
 
-let landingUntil=0
+
+function clearWheel(){
+ if(!wheelPanel)return
+ wheelPanel.classList.remove('preview','reading')
+ wheelPanel=null
+}
+function details(s){
+ if(!s.matches('.preview')&&s.matches('.fold,.veil')&&!s.matches('.shown,.open')){reveal(s,true);return true}
+ if(s.matches('.preview')){
+ s.classList.remove('preview')
+ if(s.matches('.fold'))reveal(s,true)
+ if(mobile.matches)jump('#'+s.id,false,true)
+ return true
+ }
+ if(s.matches('.columns:not(.reading)')){
+ s.classList.add('reading')
+ return true
+ }
+ return false
+}
+function land(i){
+ clearWheel()
+ if(i<0){jump('#top',false,true);return}
+ if(i>=scenes.length){scrollTo({top:document.body.scrollHeight,behavior:'instant'});return}
+ const s=wheelPanel=scenes[i]
+ if(s.matches('.veil,.fold'))reveal(s,false)
+ if(s.matches('.sheet,.hardware,.demoDeck')||mobile.matches&&s.matches('.fold')){
+ s.dataset.heading=s.querySelector('h2,h3')?.textContent||'遊戲機制'
+ if(s.id==='play')s.dataset.heading='遊玩展示'
+ s.classList.add('preview')
+ }
+ s.scrollTop=0
+ jump('#'+s.id,false,true)
+ activate(i)
+}
+for(const s of scenes)s.addEventListener('pointermove',e=>{
+ if(e.pointerType==='mouse'&&s===wheelPanel&&s.matches('.preview')&&(e.movementX||e.movementY))details(s)
+})
+window.addEventListener('touchstart',clearWheel,{passive:true})
+window.addEventListener('resize',clearWheel)
+let lastWheel=-Infinity,lastDirection=0,lockUntil=0
 window.addEventListener('wheel',e=>{
  if(e.ctrlKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return
- const now=performance.now()
- if(e.deltaY>0&&now<landingUntil){
- e.preventDefault();landingUntil=now+160;return
+ e.preventDefault()
+ const now=performance.now(),dir=Math.sign(e.deltaY)
+ const tail=dir===lastDirection&&(now-lastWheel<125||now<lockUntil)
+ lastWheel=now;lastDirection=dir
+ if(tail)return
+ lockUntil=now+230
+ if(scrollY<story.offsetTop-1){land(dir>0?0:-1);return}
+ if(scrollY+innerHeight>=document.documentElement.scrollHeight-1&&dir<0&&!wheelPanel){land(scenes.length-1);return}
+ const s=wheelPanel||scenes[current]
+ if(details(s)){wheelPanel=s;return}
+ const pane=[s.querySelector('.detail'),s.querySelector('.info'),s].find(x=>x&&x.scrollHeight>x.clientHeight+2&&getComputedStyle(x).overflowY==='auto'&&(dir>0?x.scrollTop+x.clientHeight<x.scrollHeight-2:x.scrollTop>2))
+ if(pane){pane.scrollBy({top:dir*pane.clientHeight*.82,behavior:'instant'});return}
+ if(mobile.matches){
+ const r=s.getBoundingClientRect(),y=$('aside').offsetHeight
+ if(dir>0&&r.bottom>innerHeight+3||dir<0&&r.top<y-3){
+ scrollBy({top:dir*Math.min(innerHeight*.7,dir>0?r.bottom-innerHeight:y-r.top),behavior:'instant'});return
  }
- if(e.deltaY>0&&scrollY<story.offsetTop-1){
- e.preventDefault();jump('#about',false);landingUntil=now+350
- }else if(e.deltaY<0)landingUntil=0
- else if(!mobile.matches&&scenes[current]?.matches('.active.veil:not(.shown),.active.fold:not(.open)')){
- e.preventDefault();reveal(scenes[current],true);landingUntil=now+260
  }
+ land(scenes.indexOf(s)+dir)
 },{passive:false})
 
