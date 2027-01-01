@@ -33,3 +33,28 @@ footer{margin-top:52px;border-top:1px solid;padding:22px 0;display:flex;justify-
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 img[src="assets/power.webp"]{filter:invert(1)} article{scroll-margin-top:72px}
+.photo,video{width:100%;display:block;margin:28px 0;aspect-ratio:16/9;object-fit:cover;background:#080808}
+article b{font:600 clamp(15px,1.4vw,21px)/1.8 inherit;font-family:inherit;font-weight:600;font-size:clamp(15px,1.4vw,21px);line-height:1.8;letter-spacing:.03em}
+.outline{float:right;width:42%;margin:12px 0 15px 24px}
+dt{font-weight:bold}dd{margin:8px 0 24px;line-height:1.8}
+.map{clear:both}.diagram{position:relative;max-width:600px;margin:auto}.diagram img{display:block;max-height:none}
+.diagram button{position:absolute;transform:translate(-50%,-50%);width:40px;height:40px;padding:0;background:#162638;border:1px solid #fff;box-shadow:0 0 0 5px #ffffff26}
+.zones,.elements{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:24px 0}
+.zones button{padding:10px;font-size:14px}.map button:is([aria-pressed=true],:hover){background:#b8e1ff;color:#111}
+.map figcaption{text-align:left;border-top:1px solid #ffffff66;padding-top:18px;min-height:132px}
+.download{display:block;padding:18px 0;border-bottom:1px solid;font-weight:bold}
+.elements{background:#101924;padding:10px;gap:4px;margin-bottom:0}
+.elements button{flex:1;padding:12px 0;border:0;border-radius:2px;color:white}
+.elements img,.wheel img{image-rendering:pixelated;width:30px;display:block;margin:0 auto 8px}
+.elements button:is([aria-pressed=true],:hover){background:var(--tone);color:black}
+#profile{border:1px solid #aaa;padding:22px;line-height:1.8}
+.stats{margin-top:18px;padding:10px 0}
+.guide div,.wheel div{display:flex;align-items:center;border-top:1px solid #aaa;gap:24px;padding:16px 0}
+.guide img{width:20%;max-height:108px;object-fit:contain}.guide p,.wheel img{margin:0}
+.wheel img{width:25px}.wheel{margin-bottom:30px}
+@media(max-width:950px){
+.steps{display:block}.steps div{display:grid;width:100%;grid-template-columns:23% 1fr;text-align:left;column-gap:20px;font-size:16px;margin:18px 0}
+.steps img{grid-row:span 2;height:66px;margin:0;object-position:center}.steps p{margin:4px 0;font-size:15px}
+.map{padding:14px}.zones{gap:5px}.diagram button{width:34px;height:34px}
+#profile{padding:14px;font-size:14px}.guide div{gap:16px}.outline{float:none;width:80%;display:block;margin:20px auto}
+}

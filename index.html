@@ -1,31 +1,48 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星際巡航｜互動媒體設計專題（三）</title><link rel="stylesheet" href="style.css">
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星際巡航｜互動媒體設計專題（三）</title><link rel="stylesheet" href="style.css?v=2">
 <body><a class="skip" href="#story">跳至作品介紹</a>
 <main>
 <section class="cover" id="top" aria-labelledby="cover-title">
 
 <canvas aria-hidden="true"></canvas><img class="ship" src="assets/0.webp" alt="戰艦分解線稿">
 <header class="cover-header"><a class="wordmark" href="#top">INTERSTELLAR CRUISE</a><a class="outline-link" href="#about">作品介紹 ↗</a></header>
-<div class="cover-content"><h1 id="cover-title"><span class="cover-glyph">星際巡航</span><span class="cover-word">INTERSTELLAR CRUISE</span></h1><p>登上戰艦，下一站是未知星球。</p></div>
+<div class="cover-content"><h1 id="cover-title"><span class="cover-glyph">星際巡航</span><span class="cover-word">INTERSTELLAR CRUISE</span></h1><p>宇宙小船船，準備出航！</p></div>
 <div class="cover-bottom"><small>互動媒體設計專題（三）</small><a class="scroll-link" href="#about">向下捲動 ↓</a></div></section>
 <section class="story" id="story"><aside><a class="brand" href="#top">星際巡航<small>INTERSTELLAR CRUISE</small></a>
 <nav><a href="#about">作品介紹</a><a href="#play">遊戲機制</a><a href="#making">製作過程</a></nav></aside>
-<article id="about"><small>01 / 03　　ABOUT</small><h2>遊戲類型與世界觀</h2>
-<p>一封來自宇宙深處的挑戰書，打斷了例行巡航。前方的星球從沒出現在航行圖上，守在航道上的怪獸卻已經知道你要來了。</p>
-<p>這是一款結合實體公仔與輪盤的桌上對戰遊戲。把你的角色放上戰艦，迎接挑戰。小心，最後一擊可能會讓你飛出甲板！</p>
-<h3>遊玩流程大綱</h3><div class="steps"></div>
-<h3>裝置介紹</h3><p>戰艦兩端各有一座輪盤。旋轉編碼器讀取轉動，顏色感測器辨識色彩。OLED 螢幕顯示角色數值，環形燈帶標示輪盤位置。甲板下還藏著一組彈簧與電磁鐵。</p>
-<figure><a href="assets/6.webp" target="_blank"><img src="assets/6.webp" alt="戰艦零件分區圖，開啟原圖"></a><figcaption>戰艦結構　↗</figcaption></figure>
+<article id="about"><small>01 / 03　　ABOUT</small>
+<h2>遊戲類型與世界觀</h2>
+<b>TRPG × 星際牛仔 × 復古未來 × 實體互動裝置</b>
+<p>西元 3025 年，火星的燃料一夜消失、土星的光環被偷走，連月球都差點被拍賣！</p>
+<p>而這一連串離奇事件的幕後黑手，正藏匿於浩瀚的宇宙之中……</p>
+<p>星際聯邦緊急發布懸賞令！</p>
+<p>宇航員們，請即刻登上戰艦，探索各個星球，追尋幕後黑手的足跡，展開一場充滿未知與挑戰的星際巡航！</p>
+<img class="photo" src="assets/4142.webp" alt="藍色與黃色燈環照亮宇宙小船船">
+<h3>遊玩流程大綱</h3><p>什麼！宇宙小船船上出現了不明怪獸！快用你手邊的角色來擊敗牠。</p>
+<div class="steps"></div>
+<h3>裝置介紹</h3><img class="outline" src="assets/i41.webp" alt="戰艦外觀">
+<dl><dt>INPUT　輸入</dt><dd>放上英雄與怪獸，感測器讀取顏色。轉動輪盤後，用旋鈕選出指針所指的結果，再按下確認。</dd>
+<dt>PROCESS　處理</dt><dd>ESP32-S3 依照輪盤結果、元素相剋與角色能力計算傷害，更新生命值並判斷勝負。</dd>
+<dt>OUTPUT　輸出</dt><dd>螢幕顯示數值，燈光沿著戰艦移向受擊方。角色落敗時，平台把它彈出戰艦。</dd></dl>
+<h3>戰艦爆炸圖</h3><p>點選圖上的編號，查看這個區域如何運作。</p>
+<figure class="map"><div class="diagram"><img src="assets/0.webp" alt="戰艦分解圖"></div><div class="zones"></div><figcaption aria-live="polite"></figcaption></figure>
+<a class="download" href="assets/6.webp" target="_blank">查看 24 件零組件標註圖 ↗</a>
 <footer><a href="#top">↑ 首頁</a><a href="#play">遊戲機制 →</a></footer></article>
 <article id="play" hidden><small>02 / 03　　GAMEPLAY</small><h2>遊戲機制與詳細流程</h2>
-<h3>遊玩展示</h3><figure class="demo"><small>流程圖解</small><img alt=""><figcaption aria-live="polite"></figcaption><br><button id="prev">上一步</button> <button id="next">下一步</button></figure>
-<h3>角色屬性</h3><div class="stats"><div>生命 HP<strong>20–30</strong></div><div>攻擊 ATK<strong>3–6</strong></div><div>防禦 DEF<strong>2–5</strong></div></div>
-<p>依 OLED 測試程式，開局時三項數值各自隨機產生。</p><button id="roll">隨機產生角色數值</button>
-<h3>從輪盤到彈出平台</h3><p>轉動輪盤時，編碼器將動作傳給 ESP32-S3。玩家可以從螢幕讀取狀態，觀察燈環變化。決戰時，電磁鐵釋放平台，壓縮的彈簧將公仔往上推。</p>
+<video controls playsinline preload="none" poster="assets/4151.webp" src="assets/4179.mp4"></video>
+<h3>屬性與數值</h3><p>每人選一件玩具當英雄，全隊再選一件物品當怪獸。平台會依顏色判定元素。點選元素，查看英雄與敵人的數值。</p>
+<div class="elements"></div><div id="profile" aria-live="polite"></div>
+<p>HP 是生命值，ATK 決定基礎傷害，DEF 用來抵擋傷害。每場的實際數值以螢幕為準。</p>
+<h3>元素相剋</h3><b>火 → 草 → 岩 → 電 → 水 → 火</b><p>箭頭指向被克制的元素。光克制其他五種元素。克制對手時傷害增加 50%，被克制時減少 50%，其餘維持原值。</p>
+<h3>簡易操作說明</h3>
+<p>請選輕巧、穩固的玩具。手和臉要遠離彈出區，轉動時避開輪盤與平台之間的縫隙。</p>
+<div class="guide"></div>
+<h3>輪盤判讀</h3><div class="wheel"></div><p>若指針停在英雄的元素色，按下旋鈕確認即可發動絕招。敵人每三回合使用一次絕招。</p>
+<a class="download" href="assets/manual.pdf" download="星際巡航遊玩說明書.pdf">下載遊玩說明書　↓ PDF · 14 頁</a>
 <footer><a href="#about">← 作品介紹</a><a href="#making">製作過程 →</a></footer></article>
 <article id="making" hidden><small>03 / 03　　DEVELOPMENT</small><h2>製作過程</h2>
-<h3>電源改版　v2 → v3</h3><p>戰艦由行動電源供電，透過 USB-C PD 取電模組取得 12 V，再以降壓模組提供 5 V。兩種電壓各自接到分配端子，方便逐一檢查供電。</p>
-<figure><img src="assets/power.webp" alt="電子零件位置圖"><figcaption>電子零件配置</figcaption></figure>
-<h3>彈出裝置　v1 → v2 → v3</h3><p>輪盤下方的三顆萬向輪支撐旋轉面，中央彈簧提供向上的推力。平台壓下時由電磁鐵吸住，釋放後就能把角色彈起。</p>
-<figure><img src="assets/0.webp" alt="輪盤下方的支撐和彈出結構"></figure>
-<footer><a href="#play">← 遊戲機制</a><a href="#top">返回首頁 ↑</a></footer></article></section></main>
-<script src="site.js"></script></body></html>
+<video controls playsinline preload="none" poster="assets/4161.webp" src="assets/4134.mp4"></video>
+<h3>電源改版　v2 → v3</h3><p>戰艦由 67 W 行動電源供電。USB-C PD 取電模組提供 12 V，再由降壓模組轉成 5 V。兩路電源各自接到分配端子。</p>
+<figure><img src="assets/power.webp" alt="電子零件配置"><figcaption>電源與控制元件的位置</figcaption></figure>
+<h3>彈出裝置　v1 → v2 → v3</h3><p>三顆萬向輪支撐輪盤，中央的壓縮彈簧提供向上的推力。壓下平台時，電磁鐵吸住平台。解除吸力後，彈簧就把角色往上推。</p>
+<img class="photo" src="assets/4170.webp" alt="英雄站在亮起綠色燈環的平台上">
+<footer><a href="#play">← 遊戲機制</a><a href="#top">返回首頁 ↑</a></footer></article></section></main><script src="site.js?v=2"></script></body></html>
