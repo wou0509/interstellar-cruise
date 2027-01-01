@@ -3,26 +3,54 @@ const steps=['戰鬥申請','戰艦出航','太空決戰','最終戰役','未知
 const notes=['檢測宇航員與怪獸角色','派遣宇航員上場出戰','轉動輪盤對怪獸發起攻擊','和隊友並肩作戰，被打敗就會被彈出外太空喔！','宇宙中還有好多怪物等著大家挑戰']
 $('.steps').innerHTML=steps.map((s,i)=>`<div tabindex="0"><img alt="" src="assets/${i+1}.webp"><strong>${s}</strong><small>${["REQUEST","LAUNCH","BATTLE","FINALE","DISCOVERY"][i]}</small><p>${notes[i]}</p></div>`).join('')
 
-const zones=[
-['輸入與感測','#86d7fa','EC11 旋轉編碼器 × 2|TCS34725 顏色感測器 × 2','77,6 112,11 110,53 74,44 M225,21 269,40 265,90 222,77'],
-['電源分配','#f5c26b','67 W 行動電源|USB-C PD 誘騙板|LM25116 降壓模組（12 V → 5 V）|配電端子台|12 V 端子台|5 V 端子台|GND 接地端子台','85,153 175,166 163,207 86,198 M84,205 142,215 135,246 74,230'],
-['控制與介面','#a6a2ff','ESP32-S3 主控板|TCA9548A I²C 多工器|74HCT245 電位轉換器|Pogo Pin 彈簧接點 × 4','144,211 215,240 270,230 267,293 152,300'],
-['旋轉與彈出','#fa917a','戰鬥輪盤|電磁鐵|MOSFET 驅動模組|萬向輪 × 3|壓縮彈簧 × 1','163,101 237,101 237,145 211,165 172,151 M177,164 223,166 226,220 197,229 164,210'],
-['影音回饋','#7ce2b0','OLED 顯示器 × 2|WS2812B 中央燈條|WS2812B 左側內燈環|WS2812B 右側外燈環|WS2812B 短燈條 × 4|蜂鳴器（暫定）','1,151 43,145 86,151 81,201 45,218 6,210 M111,31 169,42 166,58 109,49 M227,177 260,186 256,225 225,228']]
-function zone(i){
- const [name,color,list]=zones[i]
- $('.parts').innerHTML='<strong style="color:'+color+'">'+name+'</strong>'+list.split('|').map(x=>'<div>'+x+'</div>').join('')
- all('[data-zone]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.zone===i))
+const components=["EC11 rotary encoders × 2","TCS34725 color sensors × 2","Power bank (67 W)","USB-C PD trigger","LM25116 buck converter (12 V → 5 V)","Power distribution block","12 V terminal block","5 V terminal block","GND terminal block","ESP32-S3 controller","TCA9548A I²C multiplexer","74HCT245 level shifter","Pogo pin contacts × 4","Rotary dial","Electromagnet","MOSFET driver","Ball casters × 3","Compression spring × 1","OLED displays × 2","WS2812B center strip","WS2812B inner ring (left)","WS2812B outer ring (right)","WS2812B short strips × 4","Buzzer"]
+const oval=(x,y,w,h)=>`M${x-w} ${y}a${w} ${h} 0 1 0 ${2*w} 0a${w} ${h} 0 1 0 -${2*w} 0Z`
+const shapes=[
+'M658 107L678 96Q688 98 684 110L666 120Z M620 163L641 153Q653 151 650 165L629 178Z',
+'M214 50L224 29V50Z M594 126L606 105V130L600 137Z',
+'M350 609L363 581L419 592L431 604L420 624Z',
+'M395 476L406 456L420 461L411 479Z',
+'M288 482L302 456L347 465L334 491Z',
+'M310 456L316 442L354 449L352 463Z',
+'M362 491L365 477L401 484L397 498Z',
+'M291 519L294 506L327 513L324 526Z',
+'M268 594L270 581L303 587L300 600Z',
+'M324 570L342 537L366 542L348 576Z',
+'M280 565L293 540L316 544L304 571Z',
+'M249 554L260 535L270 537L258 557Z',
+'M475 652h8v20h-8Z M619 629l8 -3v21l-8 2Z M559 449l8 3v21l-8 -3Z M658 515l8 3v22l-8 -3Z',
+oval(513,315,83,52)+oval(513,310,41,23),
+'M118 434Q134 415 151 434V515Q134 530 118 515Z',
+'M249 509L261 486L280 490L270 514Z',
+[[466,395],[561,395],[513,445]].map(([x,y])=>oval(x,y,15,13)).join(''),
+Array.from({length:6},(_,k)=>oval(513,539+k*12,41,23)+oval(513,539+k*12,37,19)).join(''),
+'M245 52L256 37L267 52L256 67Z M639 138L650 122L662 138L651 154Z',
+'M270 96L274 91L429 124L425 130Z',
+oval(134,435,70,43)+oval(134,435,60,35),
+oval(513,520,82,50)+oval(513,520,73,43),
+'M652 366L715 398V407L652 374Z M799 465L832 510V518L799 474Z M642 718L717 695V704L642 727Z M423 739L507 737V745L423 747Z',
+'M12 441L16 431Q23 427 24 435L21 444Q14 449 12 441Z']
+let pinned=-1
+function light(i){
+ all('[data-part]').forEach(el=>{
+ el.classList.toggle('lit',+el.dataset.part===i)
+ el.setAttribute('aria-pressed',+el.dataset.part===pinned)
+ })
 }
-zones.forEach(([name,color,,points],i)=>{
- $('.diagram svg').insertAdjacentHTML('beforeend',`<path role="button" tabindex="0" aria-label="${name}" data-zone="${i}" fill="${color}" stroke="${color}" d="M${points.replaceAll(' M',' Z M')} Z"/>`)
- $('.zones').insertAdjacentHTML('beforeend',`<button data-zone="${i}" style="--tone:${color}">${name}</button>`)
+components.forEach((name,i)=>{
+ const n=String(i+1).padStart(2,'0')
+ $('.parts').insertAdjacentHTML('beforeend',`<button data-part="${i}"><span>${n}</span>${name}</button>`)
+ $('.diagram svg').insertAdjacentHTML('beforeend',`<path fill-rule="evenodd" data-part="${i}" d="${shapes[i]}" aria-label="${name}"/>`)
 })
-all('[data-zone]').forEach(b=>{
- b.onclick=()=>zone(+b.dataset.zone)
- b.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();b.onclick()}}
+all('[data-part]').forEach(el=>{
+ const i=+el.dataset.part
+ el.onpointerenter=e=>{if(e.pointerType==='mouse'&&pinned<0)light(i)}
+ el.onpointerleave=()=>light(pinned)
+ el.onfocus=()=>{if(pinned<0)light(i)}
+ el.onblur=()=>light(pinned)
+ el.onclick=()=>{pinned=pinned===i?-1:i;light(pinned)}
 })
-zone(0)
+light(-1)
 const heroes=[
 [38,'火','紅','戰士','50–60','25–35','10–15','全隊攻擊力加 3 一次，每次上場自己再加 3。','普通攻擊後，追加敵人目前生命值 10% 的傷害。','225–255','23–38','#ff866a'],
 [37,'水','藍','補師','45–55','15–25','5–10','每次上場，全隊各回復 5 點生命。','每人回復各自已損失生命值的 30%。','215–245','23–28','#83caff'],
@@ -33,6 +61,8 @@ const heroes=[
 heroes.forEach(([id,name],i)=>{
  const btn=document.createElement('button')
  btn.innerHTML=`<img alt="" src="assets/i${id}.webp">${name}`
+ btn.querySelector('img').style.setProperty('--icon','url(assets/i'+id+'.webp)')
+ btn.querySelector('img').style.filter='brightness(0)'
  btn.style.setProperty('--tone',heroes[i][11])
  btn.onclick=()=>{
  for(const el of $('.elements').children)el.setAttribute('aria-pressed',el===btn)
@@ -42,7 +72,7 @@ heroes.forEach(([id,name],i)=>{
  $('.elements').append(btn)
 })
 $('.elements button').click()
-$('.guide').innerHTML=['登錄英雄｜將玩具放在玩家平台中央，辨識顏色後按下確認。多人遊玩時選「新增玩家」，依序登錄。','指定怪獸｜把全隊選好的物品放到敵人平台，確認元素。','轉動輪盤｜依螢幕提示派出英雄，喊出招式。等輪盤停穩，再看指針指向哪一格。','送出結果｜轉動旋鈕選擇相同圖示，按下送出。燈光從玩家端移向怪獸，代表英雄發動攻擊。','判斷勝負｜生命歸零的英雄退場。全員退場就挑戰失敗，敵人無法再戰則獲勝。光元素敵人會以 10% 生命復活，請等螢幕更新。'].map((s,i)=>`<div><img alt="" src="assets/i${[45,46,43,44,42][i]}.webp"><p>0${i+1}　${s}</p></div>`).join('')
+$('.guide').innerHTML=['登錄英雄｜將玩具放在玩家平台中央，辨識顏色後按下確認。多人遊玩時選「新增玩家」，依序登錄。','指定怪獸｜把全隊選好的物品放到敵人平台，確認元素。','轉動輪盤｜依螢幕提示派出英雄，喊出招式。等輪盤停穩，再看指針指向哪一格。','送出結果｜轉動旋鈕選擇相同圖示，按下送出。燈光從玩家端移向怪獸，代表英雄發動攻擊。','判斷勝負｜生命歸零的英雄退場。全員退場就挑戰失敗，敵人無法再戰則獲勝。光元素敵人會以 10% 生命復活，請等螢幕更新。'].map((s,i)=>`<div><img alt="" src="assets/i${[45,46,43,44,42][i]}.webp"><span>0${i+1}</span><strong>${s.split("｜")[0]}</strong><p>${s.split("｜")[1]}</p></div>`).join('')
 $('.wheel').innerHTML=['閃避｜攻擊轉向其他隊友','招架｜將傷害的 50% 反彈給敵人','雙倍｜造成兩倍攻擊傷害','盾｜抵擋敵人攻擊','普通｜以目前攻擊力出招','無效｜攻擊未命中'].map((s,i)=>`<div><img alt="" src="assets/i${47+i}.webp">${s}</div>`).join('')
 const scenes=all('.scene'),mobile=matchMedia('(max-width: 1024px), (max-height: 680px), (pointer: coarse)'),story=$('.story'),loop=$('#loop')
 let current=-1,manual=false
@@ -82,8 +112,7 @@ function update(){
  activate(Math.max(0,Math.min(scenes.length-1,i)))
  const f=Math.max(0,Math.min(1,1-r.top/$('#top').offsetHeight))
  document.documentElement.style.setProperty('--f',f)
- if(f>=1||document.hidden)loop.pause()
- else if(loop.paused&&!manual)loop.play().catch(()=>{})
+
 }
 function jump(hash,smooth=true){
  const i=scenes.findIndex(s=>'#'+s.id===hash)
@@ -102,21 +131,17 @@ document.onkeydown=e=>{
  const k=(scrollY<story.offsetTop/2?-1:current)+(/Down/.test(e.key)?1:-1)
  jump(k<0?'#top':'#'+scenes[Math.min(k,scenes.length-1)].id)
  }}
-function playback(){
- $('#pause').textContent=loop.paused?'▷':'Ⅱ'
- $('#pause').setAttribute('aria-label',loop.paused?'播放背景影片':'暫停背景影片')
-}
-loop.onplay=loop.onpause=playback
-$('#pause').onclick=()=>{manual=!loop.paused;if(manual)loop.pause();else loop.play().catch(playback)}
-document.addEventListener('pointerdown',()=>{if(!manual&&loop.paused&&scrollY<story.offsetTop)loop.play().catch(playback)},{once:true})
-update();playback()
+update()
 if(location.hash)requestAnimationFrame(()=>jump(location.hash,false))
 
 all('.gallery').forEach(g=>{
  const strip=g.querySelector('.strip'),n=strip.children.length
  const index=()=>Math.round(strip.scrollLeft/strip.clientWidth)
  function refresh(){
- const i=index()
+ const i=Math.min(n-1,Math.max(0,index()||0))
+ const media=strip.children[i]
+ g.style.setProperty('--back','url("'+(media.poster||media.src)+'")')
+ if(g.id==="play")$(".caption").innerHTML=["登錄英雄｜將玩具放在平台中央，確認角色的元素。","轉動輪盤｜等輪盤停穩，查看指針指向哪一格。","確認結果｜用旋鈕選出相同的圖示，按下送出。","觀察攻擊方向｜沿著燈條移動的方向，找出受到攻擊的一方。"][i].replace(/(.+)｜(.+)/,"<h3>$1</h3>$2")
  g.querySelector('output').textContent=(i+1)+' / '+n
  strip.querySelectorAll('video').forEach(v=>{if(v!==strip.children[i])v.pause()})
  }
@@ -126,4 +151,49 @@ all('.gallery').forEach(g=>{
 })
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(!e.isIntersecting)e.target.pause()}))
 all('.scene video').forEach(v=>observer.observe(v))
+all('.veil').forEach(s=>{
+ const b=document.createElement('button')
+ b.className='expand'
+ s.append(b)
+ let lock=false
+ function reveal(on){
+  s.classList.toggle('shown',on)
+  b.textContent=on?'−':'+'
+  b.setAttribute('aria-expanded',on)
+  b.setAttribute('aria-label',on?'收合':'展開')
+  s.querySelector('.inside').inert=!on
+  if(!on)s.querySelectorAll('video').forEach(v=>v.pause())
+ }
+ reveal(false)
+ let startX=0
+ s.querySelector('.front').ontouchstart=e=>{startX=e.touches[0].clientX}
+ s.querySelector('.front').ontouchend=e=>{if(Math.abs(e.changedTouches[0].clientX-startX)>28){lock=true;reveal(true)}}
+ s.onpointermove=e=>{if(e.pointerType==='mouse'&&e.target!==b&&!mobile.matches&&s.classList.contains('active'))reveal(true)}
+ s.onpointerleave=e=>{if(!lock&&e.pointerType==='mouse'&&!mobile.matches)reveal(false)}
+ b.onclick=()=>{lock=!s.classList.contains('shown');reveal(lock)}
+ s.querySelector('.front').onclick=()=>{lock=true;reveal(true)}
+ s.addEventListener('wheel',()=>{if(!mobile.matches&&s.classList.contains('active'))reveal(true)},{passive:true})
+})
+all('.steps div').forEach((item,i)=>{
+ const toggle=document.createElement('button')
+ toggle.className='stepBtn'
+ toggle.textContent='+'
+ toggle.setAttribute('aria-label',steps[i])
+ toggle.setAttribute('aria-expanded','false')
+ item.append(toggle)
+ item.tabIndex=mobile.matches?-1:0
+ const click=item.onclick
+ item.onclick=()=>{
+ if(!mobile.matches)return click()
+ const on=item.classList.toggle('expanded')
+ toggle.textContent=on?'−':'+'
+ toggle.setAttribute('aria-expanded',on)
+ }
+ item.onkeydown=e=>{if(e.target===item&&e.key==='Enter')item.click()}
+})
+addEventListener('keydown',e=>{
+ if(!['ArrowRight','ArrowLeft'].includes(e.key)||e.target.tagName==='VIDEO')return
+ const g=scenes[current]
+ if(g?.matches('.demoDeck,.gallery.shown'))g.querySelectorAll('.pager button')[e.key==='ArrowLeft'?0:1].click()
+})
 
