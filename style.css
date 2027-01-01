@@ -12,7 +12,7 @@ aside{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;jus
 small,header,b{font:12px Arial;letter-spacing:.12em}
 .brand small{display:block;margin-top:10px}
 nav a{display:block;padding:18px 0;border-top:1px solid #bbb;color:#676767;letter-spacing:.08em}
-nav a[aria-current]{color:#111;font-weight:bold}nav a[aria-current]:after{content:'↗';float:right}
+nav a[aria-current]{color:#111;font-weight:bold}nav a[aria-current]:after{content:none;float:right}
 article{padding:10vh 0;min-width:0;min-height:100svh}
 h2{font-size:clamp(30px,3.4vw,68px);letter-spacing:.02em;margin:22px 0}
 h3{margin:42px 0 18px;font-size:21px}
@@ -484,3 +484,38 @@ html{scroll-padding-top:56px}
 #top{scroll-margin-top:-56px}
 }
 
+
+.arrowIcon{display:inline-block;vertical-align:-.16em;width:1.16em;height:1.16em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.arrowIcon.up{transform:rotate(-90deg)}.arrowIcon.down{transform:rotate(90deg)}.arrowIcon.diag{transform:rotate(-45deg)}
+#full{color:inherit;background:#0004;border:1px solid #fff6;border-radius:50%;width:44px;height:44px;padding:9px}
+#full svg{display:block;width:100%;height:100%}
+.cover-header{top:max(24px,env(safe-area-inset-top));z-index:5}
+.cover-bottom{bottom:max(24px,env(safe-area-inset-bottom))}
+@media(orientation:landscape) and (min-width:800px) and (any-pointer:coarse), (orientation:landscape) and (min-width:800px) and (max-width:1024px){
+:root{--bar:calc(56px + env(safe-area-inset-top));--page:calc(100dvh - var(--bar));scroll-padding-top:var(--bar)}
+aside{height:var(--bar);padding-top:env(safe-area-inset-top)}
+.deck #ipo,.deck #parts{box-sizing:border-box;min-height:var(--page);height:auto;padding:2.5dvh 4% max(2.5dvh,env(safe-area-inset-bottom));align-content:center;overflow:visible}
+.deck #ipo .teaser{display:none}
+.deck #ipo .detail{display:grid;grid-template-columns:41% 55%;column-gap:4%;align-items:center;opacity:1;transform:none;position:static}
+#ipo .detail h3{grid-column:1/-1;font-size:clamp(23px,3.5dvh,36px);margin:0 0 2dvh}
+.deck #ipo .outline{position:static;transform:none;width:100%;margin:0;max-height:58dvh;object-fit:contain}
+#ipo dl{max-width:none;margin:0}
+#ipo dt{font-size:clamp(15px,2.2dvh,22px);line-height:1.4}
+.deck #ipo dd{font-size:clamp(14px,min(1.65vw,2.15dvh),21px);line-height:1.55;margin:.65dvh 0 2.3dvh}
+.deck #ipo dd:last-child{margin-bottom:0}
+.deck #parts{display:grid;grid-template-columns:56% 41%;gap:3%;align-items:center}
+.deck #parts .diagram{width:100%;margin:auto;max-width:calc((var(--page) - 8dvh)*1.07)}
+.deck #parts .info{margin:0;padding:0;overflow:visible}
+#parts .info h2{display:block;font-size:clamp(23px,3.6dvh,36px);line-height:1.4}
+#parts .parts{margin-top:2dvh;gap:0 1em}
+#parts .parts button{font-size:clamp(13px,1.8dvh,18px);padding:clamp(9px,1.5dvh,16px) 0}
+.deck #parts .inventory{font-size:clamp(14px,2dvh,20px);line-height:1.55;min-height:10.5em;padding-top:1.5dvh;text-wrap:wrap}
+}
+
+@media(orientation:landscape) and (min-width:800px) and (any-pointer:coarse), (orientation:landscape) and (min-width:800px) and (max-width:1024px){
+.deck #ipo dd{font-size:clamp(16px,min(1.75vw,2.5dvh),23px)}
+.deck #ipo dt{font-size:clamp(17px,2.6dvh,24px)}
+.deck #parts .inventory{font-size:clamp(16px,2.22dvh,22px)}
+#parts .parts button{font-size:clamp(14px,1.95dvh,19px);min-height:44px}
+#parts .parts button:hover{background:transparent}
+}
