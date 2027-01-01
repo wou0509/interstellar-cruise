@@ -75,7 +75,7 @@ heroes.forEach(([id,name],i)=>{
  $('.elements').append(btn)
 })
 $('.elements button').click()
-$('.guide').innerHTML=['登錄英雄｜將玩具放在玩家平台中央，辨識顏色後按下確認。多人遊玩時選「新增玩家」，依序登錄。','指定怪獸｜把全隊選好的物品放到敵人平台，確認元素。','轉動輪盤｜依螢幕提示派出英雄，喊出招式。等輪盤停穩，再看指針指向哪一格。','送出結果｜轉動旋鈕選擇相同圖示，按下送出。燈光從玩家端移向怪獸，代表英雄發動攻擊。','判斷勝負｜生命歸零的英雄退場。全員退場就挑戰失敗，敵人無法再戰則獲勝。光元素敵人會以 10% 生命復活，請等螢幕更新。'].map((s,i)=>`<div><img alt="" src="assets/i${[45,46,43,44,42][i]}.webp"><span>0${i+1}</span><strong>${s.split("｜")[0]}</strong><p>${s.split("｜")[1]}</p></div>`).join('')
+$('.guide').innerHTML=['登錄宇航員｜將玩具放在玩家平台中央，辨識顏色後按下確認。多人遊玩時選「新增玩家」，依序登錄。','指定怪獸｜把全隊選好的物品放到敵人平台，確認元素。','轉動輪盤｜依螢幕提示派出宇航員，喊出招式。等輪盤停穩，再看指針指向哪一格。','送出結果｜轉動旋鈕選擇相同圖示，按下送出。燈光從玩家端移向怪獸，代表宇航員發動攻擊。','判斷勝負｜生命歸零的宇航員退場。全員退場就挑戰失敗，敵人無法再戰則獲勝。光元素敵人會以 10% 生命復活，請等螢幕更新。'].map((s,i)=>`<div><img alt="" src="assets/i${[45,46,43,44,42][i]}.webp"><span>0${i+1}</span><strong>${s.split("｜")[0]}</strong><p>${s.split("｜")[1]}</p></div>`).join('')
 $('.wheel').innerHTML=['閃避｜攻擊轉向其他隊友','招架｜將傷害的 50% 反彈給敵人','雙倍｜造成兩倍攻擊傷害','盾｜抵擋敵人攻擊','普通｜以目前攻擊力出招','無效｜攻擊未命中'].map((s,i)=>`<div><img alt="" src="assets/i${47+i}.webp">${s}</div>`).join('')
 const scenes=all('.scene'),mobile=matchMedia('(max-width: 1024px), (max-height: 680px), (pointer: coarse)'),story=$('.story'),loop=$('#loop')
 let current=-1,manual=false
@@ -151,9 +151,7 @@ all('.gallery').forEach(g=>{
  function refresh(){
  const i=Math.min(n-1,Math.max(0,index()||0))
  const media=strip.children[i]
- if(g.id==='making')g.querySelector('h3').textContent=media.dataset.topic
- g.style.setProperty('--back','url("'+(media.poster||media.src)+'")')
- if(g.id==="play")$(".caption").innerHTML=["登錄英雄｜將玩具放在平台中央，確認角色的元素。","轉動輪盤｜等輪盤停穩，查看指針指向哪一格。","確認結果｜用旋鈕選出相同的圖示，按下送出。","觀察攻擊方向｜沿著燈條移動的方向，找出受到攻擊的一方。"][i].replace(/(.+)｜(.+)/,"<h3>$1</h3>$2")
+ g.querySelector('.legend').textContent=media.dataset.topic
  g.querySelector('output').textContent=(i+1)+' / '+n
  strip.querySelectorAll('video').forEach(v=>{if(v!==strip.children[i])v.pause()})
  }
