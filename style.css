@@ -368,3 +368,26 @@ aside{position:sticky;top:0;height:100vh}
 .deck .fold{color:#313131;background:#e5e5e3}
 }
 
+.gallery .strip,.veil .front{touch-action:auto}
+.deck{display:flex;flex-direction:column;gap:0}
+.deck .scene{margin-block:0;flex:none}
+.deck .scene.sheet{padding-block:clamp(14px,2.1vh,24px)}
+.deck .sheet+.sheet{border-top:0;padding-top:0}
+.deck .sheet>*:first-child{margin-top:0}
+.deck .sheet>*:last-child{margin-bottom:0}
+.deck .scene.hardware{min-height:0;padding-block:14px}
+.deck .hardware .info{padding-block:0;min-height:0}
+@media(max-width:1024px),(max-height:680px),(pointer:coarse){
+.deck .scene.fold{padding-block:18px}
+.deck .fold dl,.deck .fold dd:last-child{margin-bottom:0}
+.deck .hardware .inventory:empty{min-height:0;padding:0}
+.deck .hardware .inventory{min-height:0}
+.deck .scene.veil,.deck .scene.demoDeck{height:calc(100svh - 56px)}
+}
+@media(min-width:1025px) and (min-height:681px) and (pointer:fine){
+.deck .scene.fold{min-height:0;display:grid;grid-template-columns:1fr;padding:3% 6%}
+.deck .fold .teaser,.deck .fold .detail{grid-area:1/1;position:relative;inset:auto;align-self:center;transform:none;overflow:visible}
+.deck .fold .outline{right:0;top:50%;transform:translateY(-50%);max-height:100%}
+.deck .fold dl,.deck .fold dd:last-child{margin-bottom:0}
+}
+

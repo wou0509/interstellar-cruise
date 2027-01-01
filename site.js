@@ -213,47 +213,15 @@ function land(i){
  jump('#'+s.id,false,true)
  activate(i)
 }
-let vertical=false,finger=null,swipeGallery=null
-window.addEventListener('touchstart',e=>{
- swipeGallery=e.target.closest('.gallery.shown,.demoDeck:not(.preview)')
- const t=e.touches[0]
- const panel=e.target.closest('.veil,#top')
- if(panel&&panel.matches('.veil:not(.shown)')&&Math.abs(panel.getBoundingClientRect().top-56)>=5&&mobile.matches)reveal(panel,true)
- const eligible=vertical=panel&&(panel.id==='top'?scrollY<2:Math.abs(panel.getBoundingClientRect().top-56)<5&&panel.querySelector('.inside').scrollHeight<=panel.clientHeight+2)
- finger=mobile.matches&&(eligible||swipeGallery)&&e.touches.length===1&&(!visualViewport||visualViewport.scale<=1.01)?[t.clientX,t.clientY]:null
-},{passive:true})
-window.addEventListener('touchmove',e=>{
- if(!vertical||!finger||!e.cancelable||e.touches.length!==1)return
- const t=e.touches[0]
- if(Math.abs(t.clientY-finger[1])>Math.abs(t.clientX-finger[0]))e.preventDefault()
-},{passive:false})
-window.addEventListener('touchcancel',()=>finger=null)
-window.addEventListener('touchend',e=>{
- if(!finger)return
- const [x,y]=finger,t=e.changedTouches[0]
- finger=null
- const dy=y-t.clientY,dx=x-t.clientX
- if(swipeGallery&&matchMedia('(pointer:coarse)').matches&&Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)*1.25){
- if(e.cancelable)e.preventDefault()
- swipeGallery.querySelectorAll('.pager button')[dx>0?1:0].click()
- return
+
+const touchDisplay=matchMedia('(hover:none), (pointer:coarse)')
+const visibility=new IntersectionObserver(entries=>{
+ if(!touchDisplay.matches)return
+ for(const entry of entries){
+ const s=entry.target
+ if(entry.intersectionRatio>=.34)reveal(s,true)
+ else if(!entry.isIntersecting)reveal(s,false)
  }
- if(!vertical||Math.abs(dy)<36||Math.abs(dy)<Math.abs(dx)*1.25)return
- if(e.cancelable)e.preventDefault()
- advance(Math.sign(dy))
-},{passive:false})
-window.addEventListener('resize',()=>{
- if(!mobile.matches)return clearWheel()
-})
-window.addEventListener('wheel',e=>{
- if(e.ctrlKey||e.deltaY<=0||Math.abs(e.deltaX)>Math.abs(e.deltaY)||scrollY>=story.offsetTop-1)return
- e.preventDefault()
- land(0)
-},{passive:false})
-function advance(dir){
- if(scrollY<2){if(dir>0)land(0);return}
- const s=wheelPanel||scenes[current]
- if(s.matches('.veil:not(.shown)')){reveal(s,true);return}
- land(scenes.indexOf(s)+dir)
-}
+},{threshold:[0,.34]})
+all('.veil').forEach(s=>visibility.observe(s))
 
