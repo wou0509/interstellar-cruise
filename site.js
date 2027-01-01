@@ -30,20 +30,23 @@ oval(134,435,70,43)+oval(134,435,60,35),
 oval(513,520,82,50)+oval(513,520,73,43),
 'M652 366L715 398V407L652 374Z M799 465L832 510V518L799 474Z M642 718L717 695V704L642 727Z M423 739L507 737V745L423 747Z',
 'M12 441L16 431Q23 427 24 435L21 444Q14 449 12 441Z']
+const groups=['INPUT & COLOR SENSING','POWER DISTRIBUTION','CONTROL & INTERFACES','ROTATION & EJECTION','AUDIOVISUAL FEEDBACK']
+const bounds=[0,2,9,13,18,24]
 let pinned=-1
-function light(i){
- all('[data-part]').forEach(el=>{
- el.classList.toggle('lit',+el.dataset.part===i)
- el.setAttribute('aria-pressed',+el.dataset.part===pinned)
- })
-}
+$('.parts').innerHTML=groups.map((title,i)=>`<button data-group="${i}">${title}</button>`).join('')+'<div class="inventory" aria-live="polite"></div>'
 components.forEach((name,i)=>{
- const n=String(i+1).padStart(2,'0')
- $('.parts').insertAdjacentHTML('beforeend',`<button data-part="${i}"><span>${n}</span>${name}</button>`)
- $('.diagram svg').insertAdjacentHTML('beforeend',`<path fill-rule="evenodd" data-part="${i}" d="${shapes[i]}" aria-label="${name}"/>`)
+ const group=bounds.findIndex(n=>n>i)-1
+ $('.diagram svg').insertAdjacentHTML('beforeend',`<path fill-rule="evenodd" data-group="${group}" d="${shapes[i]}" aria-label="${name}"/>`)
 })
-all('[data-part]').forEach(el=>{
- const i=+el.dataset.part
+function light(i){
+ all('[data-group]').forEach(el=>{
+ el.classList.toggle('lit',+el.dataset.group===i)
+ el.setAttribute('aria-pressed',+el.dataset.group===pinned)
+ })
+ $('.inventory').innerHTML=i<0?'':components.slice(bounds[i],bounds[i+1]).map((name,k)=>`<div><span>${String(bounds[i]+k+1).padStart(2,'0')}</span>${name}</div>`).join('')
+}
+all('[data-group]').forEach(el=>{
+ const i=+el.dataset.group
  el.onpointerenter=e=>{if(e.pointerType==='mouse'&&pinned<0)light(i)}
  el.onpointerleave=()=>light(pinned)
  el.onfocus=()=>{if(pinned<0)light(i)}
@@ -102,6 +105,10 @@ function activate(i){
  s.inert=!mobile.matches&&k!==i
  if(s.matches('.fold')){s.pinned=false;setOpen(s,false)}
  if(i!==k&&!mobile.matches)s.querySelectorAll('video').forEach(v=>v.pause())
+ if(i===k&&!mobile.matches&&s.matches('.demoDeck,.gallery.shown')){
+ const t=s.querySelector('.strip'),v=t.children[Math.round(t.scrollLeft/t.clientWidth)]
+ if(v?.matches('video')&&!v.dataset.stopped)v.play().catch(()=>{})
+ }
  })
  story.classList.toggle('dark',i===3)
  all('nav a').forEach((a,k)=>{if(k===(i<4?0:i<8?1:2))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
@@ -149,7 +156,15 @@ all('.gallery').forEach(g=>{
  g.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>strip.scrollTo({left:((index()+n+(k?1:-1))%n)*strip.clientWidth,behavior:'smooth'}))
  refresh()
 })
-const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(!e.isIntersecting)e.target.pause()}))
+const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
+ const v=e.target
+ if(e.intersectionRatio<.65||(!mobile.matches&&!v.closest('.scene').matches('.active'))||v.closest('.veil:not(.shown)'))v.pause()
+ else if(!v.dataset.stopped)v.play().catch(()=>{})
+}),{threshold:[0,.65]})
+all('.strip video').forEach(v=>{
+ v.onclick=()=>{if(v.paused){delete v.dataset.stopped;v.play().catch(()=>{})}else{v.dataset.stopped='yes';v.pause()}}
+ v.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();v.click()}}
+})
 all('.scene video').forEach(v=>observer.observe(v))
 all('.veil').forEach(s=>{
  const b=document.createElement('button')
@@ -163,12 +178,22 @@ all('.veil').forEach(s=>{
   b.setAttribute('aria-label',on?'收合':'展開')
   s.querySelector('.inside').inert=!on
   if(!on)s.querySelectorAll('video').forEach(v=>v.pause())
+ else if(s.matches('.gallery')){
+ const strip=s.querySelector('.strip'),v=strip.children[Math.round(strip.scrollLeft/strip.clientWidth)]
+ if(v?.matches('video')&&!v.dataset.stopped&&v.paused)v.play().catch(()=>{})
+ }
  }
  reveal(false)
+ if(s.matches('.gallery')){
+ const front=s.querySelector('.front')
+ front.tabIndex=0;front.setAttribute('role','button')
+ front.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();front.click()}}
+ s.querySelector('.inside h3').onclick=()=>{lock=false;reveal(false)}
+ }
  let startX=0
  s.querySelector('.front').ontouchstart=e=>{startX=e.touches[0].clientX}
  s.querySelector('.front').ontouchend=e=>{if(Math.abs(e.changedTouches[0].clientX-startX)>28){lock=true;reveal(true)}}
- s.onpointermove=e=>{if(e.pointerType==='mouse'&&e.target!==b&&!mobile.matches&&s.classList.contains('active'))reveal(true)}
+ s.onpointermove=e=>{if(!s.classList.contains('shown')&&e.pointerType==='mouse'&&e.target!==b&&!mobile.matches&&s.classList.contains('active'))reveal(true)}
  s.onpointerleave=e=>{if(!lock&&e.pointerType==='mouse'&&!mobile.matches)reveal(false)}
  b.onclick=()=>{lock=!s.classList.contains('shown');reveal(lock)}
  s.querySelector('.front').onclick=()=>{lock=true;reveal(true)}
@@ -196,4 +221,16 @@ addEventListener('keydown',e=>{
  const g=scenes[current]
  if(g?.matches('.demoDeck,.gallery.shown'))g.querySelectorAll('.pager button')[e.key==='ArrowLeft'?0:1].click()
 })
+
+let landingUntil=0
+window.addEventListener('wheel',e=>{
+ if(e.ctrlKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return
+ const now=performance.now()
+ if(e.deltaY>0&&now<landingUntil){
+ e.preventDefault();landingUntil=now+160;return
+ }
+ if(e.deltaY>0&&scrollY<story.offsetTop-1){
+ e.preventDefault();jump('#about',false);landingUntil=now+350
+ }else if(e.deltaY<0)landingUntil=0
+},{passive:false})
 

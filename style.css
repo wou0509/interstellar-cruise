@@ -230,3 +230,33 @@ aside{overflow:hidden}.frame{transition:background .45s,color .45s}
 .gallery .inside h3{z-index:2}
 }
 
+.gallery .expand,.gallery output{display:none}
+.gallery .pager{inset:0;padding:0;border-radius:0;background:none;pointer-events:none;z-index:3}
+.gallery .pager button{pointer-events:auto;display:grid;place-items:center;background:none;color:white;font-size:0;width:12%;min-width:56px;height:55%;padding:0;opacity:0;transition:opacity .22s}
+.gallery .pager button::after{content:'';width:clamp(24px,3.1vw,54px);aspect-ratio:1;transform:rotate(45deg);border-top:3px solid white;border-right:3px solid white;filter:drop-shadow(0 1px 4px #0009)}
+.gallery .pager button:first-child::after{transform:rotate(225deg)}
+@media(hover:hover) and (pointer:fine){.gallery .pager button:hover{opacity:1}}
+.gallery .pager button:focus-visible{opacity:1}
+.gallery .strip video{cursor:pointer}
+.gallery .inside h3{pointer-events:auto;cursor:pointer}
+.hardware .parts button{padding:12px 0;letter-spacing:.04em;font-size:clamp(13px,1.06vw,18px)}
+.hardware .info{padding:0 6% 0 4%}
+.inventory{min-height:17em;padding-top:1.2em}
+.inventory div{display:grid;grid-template-columns:2.3em 1fr;line-height:1.6;margin-bottom:.3em}
+.inventory span{color:#63baff}
+@media(min-width:1025px) and (min-height:681px) and (pointer:fine){
+.hardware .diagram{width:90%;margin:0 2% 0 8%}
+}
+@media(max-width:1024px),(max-height:680px),(pointer:coarse){
+.hardware .diagram{width:min(92%,35svh);margin:auto}
+.hardware .info{padding:10px 3%}
+.hardware .parts button{padding:9px 0}
+.hardware .info h2,.hardware .info small{display:none}
+.inventory{min-height:16em}
+}
+
+#about .inside{font-size:clamp(15px,1.32vw,23px);line-height:1.45}
+#about .inside p{line-height:1.45;margin:0 0 .55em}
+#about .inside p:last-child{margin-bottom:0}
+@media(max-width:680px){#about .inside{font-size:15px}}
+
