@@ -281,3 +281,90 @@ aside{overflow:hidden}.frame{transition:background .45s,color .45s}
 .columns.reading .steps div p{display:block;grid-column:1/-1}
 }
 
+.elements button,.elements button:is(:hover,[aria-pressed=true]){background:var(--tone);color:#16171a}
+@media(max-width:1024px),(max-height:680px),(pointer:coarse){
+html,body{touch-action:pan-x pinch-zoom;overscroll-behavior-y:none}
+.veil .front{touch-action:pan-x pinch-zoom}
+aside{height:56px}
+.deck .scene,.deck .scene.preview{height:calc(100dvh - 56px);min-height:0;overflow-y:auto;scrollbar-width:none}
+.deck .scene.preview{overflow:hidden}
+.deck .sheet,.deck .fold{padding:3.5% 5%}
+.deck .scene.columns{display:flex;align-items:safe center}
+.columns .steps{width:100%;height:auto}
+.columns .steps div{padding:clamp(10px,2vh,18px) 5%;gap:6px}
+.columns .steps div:hover:not(.expanded) p{display:none}
+.columns.reading .steps div p,.columns.reading .steps div:hover p{display:block}
+.columns.reading .steps img{display:none}
+.columns.reading .steps div{background:#161616;color:white}
+.hardware .diagram{position:relative;top:auto;width:min(86%,31dvh)}
+.hardware .parts{margin:0}
+.hardware .parts button{padding:7px 0}
+.hardware .inventory{min-height:0;padding-top:8px;font-size:13px}
+.hardware .inventory div{margin:0}
+.hardware .info{padding:0;overflow:visible}
+.sheet .elements{margin:5px 0}
+.sheet .elements button{padding:7px 0}
+.sheet p,.guide div p{line-height:1.5}
+.sheet #profile{padding:9px}
+.sheet .stats{margin-top:4px}
+.sheet h3{font-size:21px}
+.guide div{padding:5px 0}
+.guide img{max-height:64px}
+.deck .scene.gallery{overflow:hidden}
+footer{display:none}
+.cover{height:100dvh}
+}
+
+@media(max-width:680px) and (max-height:750px){
+.deck .sheet,.deck .fold{padding:8px 4%}
+.deck #stats,.deck #guide,.deck #wheel,.deck #ipo dd{font-size:14px}
+.deck .sheet h3,.deck .fold h3{font-size:19px;margin:4px 0}
+.deck .sheet p{margin:4px 0;line-height:1.38}
+.deck .sheet #profile{padding:6px;line-height:1.4}
+.sheet .elements button{padding:3px 0}
+.sheet .elements img{width:24px;margin:0 auto 2px}
+.deck .fold .outline{max-height:21dvh;margin:4px auto}
+.deck .fold dd{margin:4px 0 10px;line-height:1.5}
+.deck .guide div{padding:3px 0}
+}
+@media(pointer:coarse){.gallery .strip{touch-action:pinch-zoom}}
+
+@media(pointer:coarse){.gallery .pager{display:none}}
+
+@media(max-width:1024px),(max-height:680px),(pointer:coarse){
+.deck .columns .steps div{grid-template-columns:auto 1fr 24px;cursor:pointer;gap:8px 14px;border-bottom:1px solid #787878}
+.deck .columns .steps div:after{content:'+';grid-column:3;grid-row:1;justify-self:end;font:22px Arial}
+.deck .columns .steps div.expanded:after{content:'−'}
+.deck .columns .steps div.expanded{background:linear-gradient(#000b,#000c),url(assets/4142.webp) center/cover;color:white}
+.deck .columns .steps div:not(.expanded){background:#e5e5e3;color:#313131}
+.deck .columns .steps div:not(.expanded) p{display:none}
+.deck .columns .steps div.expanded p{display:block;grid-column:1/-1;grid-row:2}
+.deck .columns .steps small{text-transform:lowercase;font-size:15px}
+.deck .columns .steps strong{font-size:21px}
+}
+
+html,body{touch-action:auto;overscroll-behavior-y:auto}
+.gallery .strip{touch-action:pan-y pinch-zoom}
+@media(hover:hover) and (pointer:fine){.gallery .strip{touch-action:auto}}
+@media(max-width:1024px),(max-height:680px),(pointer:coarse){
+.deck .scene:not(.veil,.demoDeck){height:auto;min-height:0;overflow:visible}
+.deck .scene.fold,.deck .scene.sheet{padding:32px 6%}
+.deck .fold .outline{max-height:37svh}
+.deck .sheet+.sheet{border-top:1px solid #bbb}
+.deck .scene.columns{display:block}
+.hardware .diagram{position:sticky;top:56px;max-width:480px}
+.hardware .info{overflow:visible}
+.deck .hardware{padding:20px 6%}
+.deck .hardware .inventory{min-height:13em}
+}
+@media(min-width:1025px) and (min-height:681px) and (pointer:fine){
+.story{height:auto}.frame{height:auto;position:relative;overflow:visible}
+aside{position:sticky;top:0;height:100vh}
+.deck .scene{visibility:visible;opacity:1;position:relative;inset:auto;overflow:visible;min-height:100vh}
+.deck .columns,.deck .gallery,.deck .veil{height:100vh}
+.deck .sheet{min-height:0;padding:7vh 6%;color:#313131;background:#e5e5e3}
+.sheet+.sheet{border-top:1px solid #aaa}
+.hardware .info{max-height:none;overflow:visible;padding-block:5vh}
+.deck .fold{color:#313131;background:#e5e5e3}
+}
+

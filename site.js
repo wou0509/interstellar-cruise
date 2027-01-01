@@ -66,7 +66,7 @@ heroes.forEach(([id,name],i)=>{
  btn.innerHTML=`<img alt="" src="assets/i${id}.webp">${name}`
  btn.querySelector('img').style.setProperty('--icon','url(assets/i'+id+'.webp)')
  btn.querySelector('img').style.filter='brightness(0)'
- btn.style.setProperty('--tone',heroes[i][11])
+ btn.style.setProperty('--tone',['#c98084','#78adbe','#81ac92','#d7c571','#afa2bb','#faf7ec'][i])
  btn.onclick=()=>{
  for(const el of $('.elements').children)el.setAttribute('aria-pressed',el===btn)
  const [,,color,role,hp,atk,def,passive,skill,h,a]=heroes[i]
@@ -94,29 +94,16 @@ let wheelPanel=null
 const panels=all('.veil,.fold')
 panels.forEach(s=>{
  reveal(s,false)
- s.onpointermove=e=>{if(e.pointerType==='mouse'&&(e.movementX||e.movementY)&&(mobile.matches||s.matches('.active'))&&!s.matches('.shown,.open'))reveal(s,true)}
- s.onpointerleave=e=>{if(e.pointerType==='mouse'&&wheelPanel!==s)reveal(s,false)}
+ s.onpointerenter=s.onpointermove=e=>{if(e.pointerType==='mouse'&&!s.matches('.shown,.open'))reveal(s,true)}
+ s.onpointerleave=e=>{if(e.pointerType==='mouse')reveal(s,false)}
 })
-function scrollDetails(){
- if(!mobile.matches||wheelPanel)return
- for(const s of panels){
- const r=s.getBoundingClientRect()
- if(r.top<innerHeight*.42&&r.bottom>innerHeight*.38&&!s.matches('.shown,.open'))reveal(s,true)
- if(r.bottom<0||r.top>innerHeight)reveal(s,false)
- }
- for(const item of all('.steps div')){
- const r=item.getBoundingClientRect()
- if(r.top<innerHeight*.68&&r.bottom>0)item.classList.add('expanded')
- else if(r.top>innerHeight||r.bottom<0)item.classList.remove('expanded')
- }
-}
 function activate(i){
  if(current===i)return
  current=i
  scenes.forEach((s,k)=>{
  s.classList.toggle('active',i===k)
- s.inert=!mobile.matches&&k!==i
- if(!mobile.matches&&s.matches('.fold,.veil')&&k!==i)reveal(s,false)
+ s.inert=false
+ if(s.matches('.veil,.fold')&&k!==i&&!mobile.matches&&!s.matches(':hover'))reveal(s,false)
  if(i!==k&&!mobile.matches)s.querySelectorAll('video').forEach(v=>v.pause())
  if(i===k&&!mobile.matches&&s.matches('.demoDeck,.gallery.shown')){
  const t=s.querySelector('.strip'),v=t.children[Math.round(t.scrollLeft/t.clientWidth)]
@@ -127,18 +114,20 @@ function activate(i){
  all('nav a').forEach((a,k)=>{if(k===(i<4?0:i<8?1:2))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
 }
 function update(){
- scrollDetails()
+
+ if(mobile.matches&&wheelPanel&&Math.abs(wheelPanel.getBoundingClientRect().top-56)>4)wheelPanel=null
  const r=story.getBoundingClientRect(),height=$('.frame').offsetHeight
- let i=mobile.matches?scenes.findLastIndex(s=>s.getBoundingClientRect().top<=innerHeight*.4):Math.round(-r.top/height)
+ let i=scenes.findLastIndex(s=>s.getBoundingClientRect().top<=innerHeight*.4)
  activate(Math.max(0,Math.min(scenes.length-1,i)))
  const f=Math.max(0,Math.min(1,1-r.top/$('#top').offsetHeight))
  document.documentElement.style.setProperty('--f',f)
 
 }
 function jump(hash,smooth=true,byWheel=false){
+ if(!byWheel)return land(hash==='#top'?-1:Math.max(0,scenes.findIndex(s=>'#'+s.id===hash)))
  if(!byWheel)clearWheel()
  const i=scenes.findIndex(s=>'#'+s.id===hash)
- const top=hash==='#top'?0:mobile.matches?(scenes[Math.max(0,i)].getBoundingClientRect().top+scrollY-$('aside').offsetHeight):story.offsetTop+Math.max(i,0)*$('.frame').offsetHeight
+ const top=hash==='#top'?0:scenes[Math.max(0,i)].getBoundingClientRect().top+scrollY-(mobile.matches?$('aside').offsetHeight:0)
  scrollTo({top,behavior:smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'})
 }
 all('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();history.pushState(null,'',a.hash);jump(a.hash)})
@@ -188,66 +177,83 @@ addEventListener('keydown',e=>{
 })
 
 
+function setRows(on,only=null){
+ all('.steps div').forEach(row=>{
+ const expanded=on&&(!only||row===only)
+ row.classList.toggle('expanded',expanded)
+ row.setAttribute('aria-expanded',String(expanded))
+ })
+}
+all('.steps div').forEach(row=>{
+ row.setAttribute('role','button')
+ row.setAttribute('aria-expanded','false')
+ row.onclick=()=>{
+ if(!mobile.matches)return
+ const on=!row.matches('.expanded')
+ $('#journey').classList.remove('reading')
+ setRows(on,row)
+ }
+ row.onkeydown=e=>{if(mobile.matches&&['Enter',' '].includes(e.key)){e.preventDefault();row.click()}}
+})
 function clearWheel(){
  if(!wheelPanel)return
+ if(wheelPanel.matches('.columns'))setRows(false)
  wheelPanel.classList.remove('preview','reading')
  wheelPanel=null
 }
-function details(s){
- if(!s.matches('.preview')&&s.matches('.fold,.veil')&&!s.matches('.shown,.open')){reveal(s,true);return true}
- if(s.matches('.preview')){
- s.classList.remove('preview')
- if(s.matches('.fold'))reveal(s,true)
- if(mobile.matches)jump('#'+s.id,false,true)
- return true
- }
- if(s.matches('.columns:not(.reading)')){
- s.classList.add('reading')
- return true
- }
- return false
-}
 function land(i){
+ if(mobile.matches&&i>=scenes.length)return
  clearWheel()
  if(i<0){jump('#top',false,true);return}
  if(i>=scenes.length){scrollTo({top:document.body.scrollHeight,behavior:'instant'});return}
  const s=wheelPanel=scenes[i]
  if(s.matches('.veil,.fold'))reveal(s,false)
- if(s.matches('.sheet,.hardware,.demoDeck')||mobile.matches&&s.matches('.fold')){
- s.dataset.heading=s.querySelector('h2,h3')?.textContent||'遊戲機制'
- if(s.id==='play')s.dataset.heading='遊玩展示'
- s.classList.add('preview')
- }
+ s.querySelectorAll('.inside,.info').forEach(x=>x.scrollTop=0)
  s.scrollTop=0
  jump('#'+s.id,false,true)
  activate(i)
 }
-for(const s of scenes)s.addEventListener('pointermove',e=>{
- if(e.pointerType==='mouse'&&s===wheelPanel&&s.matches('.preview')&&(e.movementX||e.movementY))details(s)
-})
-window.addEventListener('touchstart',clearWheel,{passive:true})
-window.addEventListener('resize',clearWheel)
-let lastWheel=-Infinity,lastDirection=0,lockUntil=0
-window.addEventListener('wheel',e=>{
- if(e.ctrlKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return
- e.preventDefault()
- const now=performance.now(),dir=Math.sign(e.deltaY)
- const tail=dir===lastDirection&&(now-lastWheel<125||now<lockUntil)
- lastWheel=now;lastDirection=dir
- if(tail)return
- lockUntil=now+230
- if(scrollY<story.offsetTop-1){land(dir>0?0:-1);return}
- if(scrollY+innerHeight>=document.documentElement.scrollHeight-1&&dir<0&&!wheelPanel){land(scenes.length-1);return}
- const s=wheelPanel||scenes[current]
- if(details(s)){wheelPanel=s;return}
- const pane=[s.querySelector('.detail'),s.querySelector('.info'),s].find(x=>x&&x.scrollHeight>x.clientHeight+2&&getComputedStyle(x).overflowY==='auto'&&(dir>0?x.scrollTop+x.clientHeight<x.scrollHeight-2:x.scrollTop>2))
- if(pane){pane.scrollBy({top:dir*pane.clientHeight*.82,behavior:'instant'});return}
- if(mobile.matches){
- const r=s.getBoundingClientRect(),y=$('aside').offsetHeight
- if(dir>0&&r.bottom>innerHeight+3||dir<0&&r.top<y-3){
- scrollBy({top:dir*Math.min(innerHeight*.7,dir>0?r.bottom-innerHeight:y-r.top),behavior:'instant'});return
- }
- }
- land(scenes.indexOf(s)+dir)
+let vertical=false,finger=null,swipeGallery=null
+window.addEventListener('touchstart',e=>{
+ swipeGallery=e.target.closest('.gallery.shown,.demoDeck:not(.preview)')
+ const t=e.touches[0]
+ const panel=e.target.closest('.veil,#top')
+ if(panel&&panel.matches('.veil:not(.shown)')&&Math.abs(panel.getBoundingClientRect().top-56)>=5&&mobile.matches)reveal(panel,true)
+ const eligible=vertical=panel&&(panel.id==='top'?scrollY<2:Math.abs(panel.getBoundingClientRect().top-56)<5&&panel.querySelector('.inside').scrollHeight<=panel.clientHeight+2)
+ finger=mobile.matches&&(eligible||swipeGallery)&&e.touches.length===1&&(!visualViewport||visualViewport.scale<=1.01)?[t.clientX,t.clientY]:null
+},{passive:true})
+window.addEventListener('touchmove',e=>{
+ if(!vertical||!finger||!e.cancelable||e.touches.length!==1)return
+ const t=e.touches[0]
+ if(Math.abs(t.clientY-finger[1])>Math.abs(t.clientX-finger[0]))e.preventDefault()
 },{passive:false})
+window.addEventListener('touchcancel',()=>finger=null)
+window.addEventListener('touchend',e=>{
+ if(!finger)return
+ const [x,y]=finger,t=e.changedTouches[0]
+ finger=null
+ const dy=y-t.clientY,dx=x-t.clientX
+ if(swipeGallery&&matchMedia('(pointer:coarse)').matches&&Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)*1.25){
+ if(e.cancelable)e.preventDefault()
+ swipeGallery.querySelectorAll('.pager button')[dx>0?1:0].click()
+ return
+ }
+ if(!vertical||Math.abs(dy)<36||Math.abs(dy)<Math.abs(dx)*1.25)return
+ if(e.cancelable)e.preventDefault()
+ advance(Math.sign(dy))
+},{passive:false})
+window.addEventListener('resize',()=>{
+ if(!mobile.matches)return clearWheel()
+})
+window.addEventListener('wheel',e=>{
+ if(e.ctrlKey||e.deltaY<=0||Math.abs(e.deltaX)>Math.abs(e.deltaY)||scrollY>=story.offsetTop-1)return
+ e.preventDefault()
+ land(0)
+},{passive:false})
+function advance(dir){
+ if(scrollY<2){if(dir>0)land(0);return}
+ const s=wheelPanel||scenes[current]
+ if(s.matches('.veil:not(.shown)')){reveal(s,true);return}
+ land(scenes.indexOf(s)+dir)
+}
 
