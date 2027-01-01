@@ -467,3 +467,20 @@ footer{column-gap:8px}
 
 .flight .panorama span{font-weight:700}
 #parts .inventory{border:0;text-wrap:balance;line-height:1.8}
+
+footer{align-items:baseline}
+footer>a,footer .credits{line-height:1.5;align-self:baseline;padding-block:0}
+html{scroll-snap-type:y mandatory}
+#top,.deck>.scene{scroll-snap-align:start;scroll-snap-stop:always}
+footer{scroll-snap-align:end}
+@media(min-width:1025px) and (min-height:681px) and (pointer:fine){
+.deck .scene.sheet,.deck .scene.fold,.deck #parts{min-height:100svh}
+.deck .scene.sheet{justify-content:safe center;padding-block:3vh}
+.deck #parts{display:flex;flex-direction:column;justify-content:safe center}
+.deck #parts .diagram{max-width:min(100%,70svh)}
+}
+@media(max-width:1024px),(max-height:680px),(pointer:coarse){
+html{scroll-padding-top:56px}
+#top{scroll-margin-top:-56px}
+}
+

@@ -224,3 +224,33 @@ const visibility=new IntersectionObserver(entries=>{
 },{threshold:[0,.34]})
 all('.veil').forEach(s=>visibility.observe(s))
 
+
+let wheelTime=-Infinity,wheelDir=0,settling=0
+window.addEventListener('wheel',e=>{
+ if(e.ctrlKey||!e.deltaY||Math.abs(e.deltaX)>=Math.abs(e.deltaY)||!e.cancelable)return
+ const dir=Math.sign(e.deltaY),now=performance.now()
+ const tail=dir===wheelDir&&(now<settling||now-wheelTime<115)
+ wheelTime=now;wheelDir=dir
+ e.preventDefault()
+ if(tail)return
+ const bar=mobile.matches?$('aside').offsetHeight:0
+ const max=document.documentElement.scrollHeight-innerHeight
+ const ranges=[$('#top'),...scenes].map((el,i)=>{
+  const r=el.getBoundingClientRect(),start=Math.min(max,scrollY+r.top-(i?bar:0))
+  return [start,Math.min(max,Math.max(start,scrollY+r.bottom-innerHeight))]
+ })
+ ranges.push([max,max])
+ const y=scrollY,within=ranges.find(([a,b])=>y>=a-1&&y<=b+1&&b>a+2&&(dir>0?y<b-1:y>a+1))
+ if(within){
+  wheelTime=-Infinity
+  const delta=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?innerHeight:1)
+  scrollTo({top:Math.max(within[0],Math.min(within[1],y+delta)),behavior:'instant'})
+  return
+ }
+ const stops=ranges.flat()
+ const target=dir>0?stops.find(v=>v>y+1):stops.reverse().find(v=>v<y-1)
+ if(target===undefined)return
+ settling=now+360
+ scrollTo({top:target,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
+},{passive:false})
+
