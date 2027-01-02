@@ -539,3 +539,8 @@ aside{height:var(--bar);padding-top:env(safe-area-inset-top)}
 }
 
 #ipo .detail h3 small{display:block;font:400 clamp(15px,1.4vw,26px)/1.35 Arial,sans-serif;letter-spacing:0;margin-bottom:4px}
+
+/* A desktop sidebar takes no vertical space, even on touchscreen PCs. */
+@media(min-width:1025px) and (min-height:681px) and (pointer:fine){
+ :root{--bar:0px;scroll-padding-top:0}
+}
