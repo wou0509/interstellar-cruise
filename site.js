@@ -142,14 +142,7 @@ all('a[href^="#"]').forEach(a=>a.onclick=e=>{
 })
 onpopstate=()=>jump(location.hash||'#top',false)
 onscroll=update
-onresize=()=>{
- const active=scenes[current]
- if(!mobile.matches&&active&&story.getBoundingClientRect().top<=0){
-  const top=active.getBoundingClientRect().top
-  if(Math.abs(top)<innerHeight*.5)scrollBy({top,behavior:'instant'})
- }
- update()
-}
+onresize=update
 document.onvisibilitychange=update
 document.onkeydown=e=>{
  if(mobile.matches||e.target.closest('button,video,[role=button]'))return
@@ -159,7 +152,7 @@ document.onkeydown=e=>{
  jump(k<0?'#top':'#'+scenes[Math.min(k,scenes.length-1)].id)
  }}
 update()
-if(location.hash)requestAnimationFrame(()=>jump(location.hash,false))
+if(location.hash&&document.getElementById(location.hash.slice(1)))requestAnimationFrame(()=>jump(location.hash,false))
 
 all('.gallery').forEach(g=>{
  const strip=g.querySelector('.strip'),n=strip.children.length
@@ -247,14 +240,22 @@ const visibility=new IntersectionObserver(entries=>{
 all('.veil').forEach(s=>visibility.observe(s))
 
 
-let wheelDir=0,settling=0
+// A trackpad gesture may continue sending small deltas long after release.
+let wheelDir=0,lastWheel=-Infinity,wheelDistance=0,stepped=false
+function resetGesture(){
+ wheelDistance=0
+ stepped=false
+}
+
 window.addEventListener('wheel',e=>{
  if(mobile.matches||e.ctrlKey||!e.deltaY||Math.abs(e.deltaX)>=Math.abs(e.deltaY)||!e.cancelable)return
  const dir=Math.sign(e.deltaY),now=performance.now()
- const tail=dir===wheelDir&&now<settling
+ const delta=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?innerHeight:1)
+ if(now-lastWheel>155||dir!==wheelDir)resetGesture()
+ lastWheel=now
  wheelDir=dir
  e.preventDefault()
- if(tail)return
+ if(stepped)return
  const bar=mobile.matches?$('aside').offsetHeight:0
  const max=document.documentElement.scrollHeight-innerHeight
  const ranges=[$('#top'),...scenes].map((el,i)=>{
@@ -264,15 +265,16 @@ window.addEventListener('wheel',e=>{
  ranges.push([max,max])
  const y=scrollY,within=ranges.find(([a,b])=>y>=a-1&&y<=b+1&&b>a+2&&(dir>0?y<b-1:y>a+1))
  if(within){
-  settling=0
-  const delta=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?innerHeight:1)
+  stepped=dir>0?y+delta>=within[1]:y+delta<=within[0]
   scrollTo({top:Math.max(within[0],Math.min(within[1],y+delta)),behavior:'instant'})
   return
  }
  const stops=ranges.flat()
  const target=dir>0?stops.find(v=>v>y+1):stops.reverse().find(v=>v<y-1)
  if(target===undefined)return
- settling=now+320
+ wheelDistance+=Math.abs(delta)
+ if(wheelDistance<24)return
+ stepped=true
  scrollTo({top:target,behavior:'instant'})
 },{passive:false})
 const fullButton=$('#full'),root=document.documentElement
@@ -316,6 +318,7 @@ function resumeOnGesture(e){
  startMusic()
 }
 document.addEventListener('click',resumeOnGesture,true)
+document.addEventListener('touchend',resumeOnGesture,{capture:true,passive:true})
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'||e.key===' ')resumeOnGesture(e)
 },true)
