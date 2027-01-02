@@ -537,3 +537,5 @@ aside{height:var(--bar);padding-top:env(safe-area-inset-top)}
  .frame>aside{position:fixed;left:0;top:var(--rail-top,100vh);width:26%;height:100vh;z-index:4;background:var(--paper);transition:background .45s,color .45s}
  .frame>.deck{grid-column:2}
 }
+
+#ipo .detail h3 small{display:block;font:400 clamp(15px,1.4vw,26px)/1.35 Arial,sans-serif;letter-spacing:0;margin-bottom:4px}

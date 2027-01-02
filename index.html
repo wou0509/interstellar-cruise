@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="星際巡航"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#090909"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/touch.png"><title>星際巡航｜宇宙小船船</title><link rel="stylesheet" href="style.css?v=18">
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="星際巡航"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#090909"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/touch.png"><title>星際巡航｜宇宙小船船</title><link rel="stylesheet" href="style.css?v=20">
 <body><a class="skip" href="#story">跳至作品介紹</a>
 <main>
 <section class="cover" id="top" aria-labelledby="cover-title">
@@ -13,7 +13,7 @@
 <p>星際聯邦緊急發布懸賞令！</p>
 <p>宇航員們，請即刻登上戰艦，探索各個星球，追尋幕後黑手的足跡，展開一場充滿未知與挑戰的星際巡航！</p></div></div></section>
 <section class="scene columns" id="journey"><div class="flight"><header><h2>遊玩流程</h2><small>GAMEPLAY</small></header><div class="panorama" aria-hidden="true"><div><img src="assets/1.webp" alt=""><span>01</span></div><div><img src="assets/2.webp" alt=""><span>02</span></div><div><img src="assets/3.webp" alt=""><span>03</span></div><div><img src="assets/4.webp" alt=""><span>04</span></div><div><img src="assets/5.webp" alt=""><span>05</span></div></div><ol><li><span>01</span><strong>戰鬥申請</strong><p>檢測宇航員與怪獸角色。</p></li><li><span>02</span><strong>戰艦出航</strong><p>派遣宇航員上場出戰。</p></li><li><span>03</span><strong>太空決戰</strong><p>轉動輪盤對怪獸發起攻擊。</p></li><li><span>04</span><strong>最終戰役</strong><p>和隊友並肩作戰，落敗的話會被彈出外太空喔</p></li><li><span>05</span><strong>未知星球</strong><p>換上新的怪獸，展開下一場挑戰。</p></li></ol></div><div class="steps"></div></section>
-<section class="scene fold" id="ipo"><div class="teaser">裝置介紹　/　IPO</div><div class="detail"><h3>裝置介紹</h3><img class="outline" src="assets/i41.webp" alt="戰艦外觀">
+<section class="scene fold" id="ipo"><div class="teaser">裝置介紹　/　IPO</div><div class="detail"><h3><small>DEVICE OVERVIEW</small>裝置介紹</h3><img class="outline" src="assets/i41.webp" alt="戰艦外觀">
 <dl><dt>INPUT　輸入</dt><dd>敵人端唯一的 TCS34725 辨色感測器依序讀取宇航員與敵人的顏色。兩組 EC11 旋轉編碼器接收選項與按壓確認訊號。</dd>
 <dt>PROCESS　處理</dt><dd>ESP32-S3 依白色參考值做白平衡校正，再比較 RGB 比例判定元素，結合輪盤結果與角色數值計算傷害。</dd>
 <dt>OUTPUT　輸出</dt><dd>雙 OLED 顯示狀態，74HCT245 將控制訊號轉換至 WS2812B 燈條所需的電位。蜂鳴器發出提示音，MOSFET 控制電磁鐵釋放彈出平台。</dd></dl></div></section>
