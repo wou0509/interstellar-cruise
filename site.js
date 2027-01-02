@@ -283,3 +283,18 @@ if(enterFull&&(document.fullscreenEnabled||document.webkitFullscreenEnabled)){
  })
 }
 
+
+const bgm = $('#bgm'), music = $('#music')
+bgm.volume = 0.3
+function showMusicState(label) {
+ music.title = label
+ music.setAttribute('aria-label', label)
+ music.setAttribute('aria-pressed', String(!bgm.paused))
+}
+bgm.onplay = () => showMusicState('暫停背景音樂')
+bgm.onpause = () => showMusicState('播放背景音樂')
+music.onclick = async () => {
+ if (!bgm.paused) return bgm.pause()
+ try { await bgm.play() }
+ catch { showMusicState('播放失敗，點按重試') }
+}
