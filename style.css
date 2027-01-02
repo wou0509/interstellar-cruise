@@ -559,3 +559,12 @@ aside{height:var(--bar);padding-top:env(safe-area-inset-top)}
 
 .musicCredit{display:block;font:12px/1.5 Arial,sans-serif;color:#ccc;white-space:normal;margin-top:4px}
 .musicCredit a{color:inherit}
+
+/* Both clipped portions share the same viewport coordinates across the cover seam. */
+@media(min-width:1025px) and (min-height:681px) and (pointer:fine){
+ :root{--logo-y:calc(50vh - 41vh * var(--f,0));--logo-offset:translateY(calc(-50% + 50% * var(--f,0)))}
+ #top #cover-title{position:fixed;top:var(--logo-y);transform:var(--logo-offset);opacity:1}
+ .frame .brand{top:calc(var(--logo-y) - max(0px,var(--rail-top,100vh)));transform:var(--logo-offset);opacity:1}
+ .frame .brand .logo{filter:brightness(0);transition:filter .45s}
+ .dark .frame .brand .logo{filter:brightness(1)}
+}
