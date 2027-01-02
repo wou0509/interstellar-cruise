@@ -470,7 +470,7 @@ footer{column-gap:8px}
 
 footer{align-items:baseline}
 footer>a,footer .credits{line-height:1.5;align-self:baseline;padding-block:0}
-html{scroll-snap-type:y mandatory}
+html{scroll-snap-type:none}
 #top,.deck>.scene{scroll-snap-align:start;scroll-snap-stop:always}
 footer{scroll-snap-align:end}
 @media(min-width:1025px) and (min-height:681px) and (pointer:fine){
@@ -547,7 +547,15 @@ aside{height:var(--bar);padding-top:env(safe-area-inset-top)}
 
 #music{position:absolute;left:48px;width:44px;height:44px;padding:10px;border:0;background:transparent;color:white;cursor:pointer}
 #full[hidden]+#music{left:0}
-#music svg{display:block;width:100%;height:100%}
-#music[aria-pressed=true] .mute{display:none}
+#music{padding:0;font:28px/44px Georgia,serif;text-align:center}
+#music span{display:block}
+#music[aria-pressed=false] span{opacity:.55}
+@media(max-width:1024px),(max-height:680px),(pointer:coarse){
+ #about .inside{position:relative;inset:auto;min-height:calc(100svh - 56px);height:auto;overflow:visible;opacity:1;pointer-events:auto;transition:none}
+ .deck #about.scene{height:auto}
+ #about .front{display:none}
+ html,body{touch-action:auto;overscroll-behavior:auto}
+}
+
 .musicCredit{display:block;font:12px/1.5 Arial,sans-serif;color:#ccc;white-space:normal;margin-top:4px}
 .musicCredit a{color:inherit}

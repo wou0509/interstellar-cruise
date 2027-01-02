@@ -81,6 +81,7 @@ const scenes=all('.scene'),mobile=matchMedia('(max-width: 1024px), (max-height: 
 let current=-1,manual=false
 story.style.setProperty('--count',scenes.length)
 function reveal(s,on){
+ if(mobile.matches)on=true
  const fold=s.matches('.fold')
  s.classList.toggle(fold?'open':'shown',on)
  s.querySelector(fold?'.detail':'.inside').inert=!on&&!(fold&&mobile.matches)
@@ -97,6 +98,7 @@ panels.forEach(s=>{
  s.onpointerenter=s.onpointermove=e=>{if(e.pointerType==='mouse'&&!s.matches('.shown,.open'))reveal(s,true)}
  s.onpointerleave=e=>{if(e.pointerType==='mouse')reveal(s,false)}
 })
+mobile.addEventListener('change',()=>panels.forEach(s=>reveal(s,mobile.matches)))
 function activate(i){
  if(current===i)return
  current=i
@@ -119,19 +121,25 @@ function update(){
  const r=story.getBoundingClientRect()
  if(!mobile.matches)story.style.setProperty('--rail-top',Math.max(r.top,Math.min(0,r.bottom-innerHeight))+'px')
  let i=scenes.findLastIndex(s=>s.getBoundingClientRect().top<=innerHeight*.4)
+ if(scrollY+innerHeight>=document.documentElement.scrollHeight-2)i=scenes.length-1
  activate(Math.max(0,Math.min(scenes.length-1,i)))
  const f=Math.max(0,Math.min(1,1-r.top/$('#top').offsetHeight))
  document.documentElement.style.setProperty('--f',f)
 
 }
 function jump(hash,smooth=true,byWheel=false){
- if(!byWheel)return land(hash==='#top'?-1:Math.max(0,scenes.findIndex(s=>'#'+s.id===hash)))
+ if(!byWheel&&!mobile.matches)return land(hash==='#top'?-1:Math.max(0,scenes.findIndex(s=>'#'+s.id===hash)))
  if(!byWheel)clearWheel()
  const i=scenes.findIndex(s=>'#'+s.id===hash)
  const top=hash==='#top'?0:scenes[Math.max(0,i)].getBoundingClientRect().top+scrollY-(mobile.matches?$('aside').offsetHeight:0)
  scrollTo({top,behavior:smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'})
 }
-all('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();history.pushState(null,'',a.hash);jump(a.hash)})
+all('a[href^="#"]').forEach(a=>a.onclick=e=>{
+ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!document.getElementById(a.hash.slice(1)))return
+ e.preventDefault()
+ if(location.hash!==a.hash)history.pushState(null,'',a.hash)
+ jump(a.hash,false)
+})
 onpopstate=()=>jump(location.hash||'#top',false)
 onscroll=update
 onresize=()=>{
@@ -140,7 +148,7 @@ onresize=()=>{
   const top=active.getBoundingClientRect().top
   if(Math.abs(top)<innerHeight*.5)scrollBy({top,behavior:'instant'})
  }
- current=-1;update()
+ update()
 }
 document.onvisibilitychange=update
 document.onkeydown=e=>{
@@ -220,7 +228,7 @@ function land(i){
  if(i<0){jump('#top',false,true);return}
  if(i>=scenes.length){scrollTo({top:document.body.scrollHeight,behavior:'instant'});return}
  const s=wheelPanel=scenes[i]
- if(s.matches('.veil,.fold'))reveal(s,false)
+ if(s.matches('.veil,.fold'))reveal(s,true)
  s.querySelectorAll('.inside,.info').forEach(x=>x.scrollTop=0)
  s.scrollTop=0
  jump('#'+s.id,false,true)
@@ -241,7 +249,7 @@ all('.veil').forEach(s=>visibility.observe(s))
 
 let wheelDir=0,settling=0
 window.addEventListener('wheel',e=>{
- if(e.ctrlKey||!e.deltaY||Math.abs(e.deltaX)>=Math.abs(e.deltaY)||!e.cancelable)return
+ if(mobile.matches||e.ctrlKey||!e.deltaY||Math.abs(e.deltaX)>=Math.abs(e.deltaY)||!e.cancelable)return
  const dir=Math.sign(e.deltaY),now=performance.now()
  const tail=dir===wheelDir&&now<settling
  wheelDir=dir
@@ -293,8 +301,27 @@ function showMusicState(label) {
 }
 bgm.onplay = () => showMusicState('暫停背景音樂')
 bgm.onpause = () => showMusicState('播放背景音樂')
-music.onclick = async () => {
- if (!bgm.paused) return bgm.pause()
- try { await bgm.play() }
- catch { showMusicState('播放失敗，點按重試') }
+let awaitingGesture = true
+async function startMusic(){
+ try {
+  await bgm.play()
+  awaitingGesture=false
+ } catch(error) {
+  if(error.name==='AbortError')return
+  showMusicState(error.name==='NotAllowedError'?'播放背景音樂':'播放失敗，點按重試')
+ }
 }
+function resumeOnGesture(e){
+ if(!awaitingGesture||music.contains(e.target)||!bgm.paused)return
+ startMusic()
+}
+document.addEventListener('click',resumeOnGesture,true)
+document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'||e.key===' ')resumeOnGesture(e)
+},true)
+music.onclick = () => {
+ awaitingGesture=false
+ if(bgm.paused)startMusic()
+ else bgm.pause()
+}
+startMusic()
