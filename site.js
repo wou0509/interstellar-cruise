@@ -3,11 +3,11 @@ const steps=['戰鬥申請','戰艦出航','太空決戰','最終戰役','未知
 const notes=['檢測宇航員與怪獸角色','派遣宇航員上場出戰','轉動輪盤對怪獸發起攻擊','和隊友並肩作戰，被打敗就會被彈出外太空喔！','宇宙中還有好多怪物等著大家挑戰']
 $('.steps').innerHTML=steps.map((s,i)=>`<div tabindex="0"><img alt="" src="assets/${i+1}.webp"><strong>${s}</strong><small>${["REQUEST","LAUNCH","BATTLE","FINALE","DISCOVERY"][i]}</small><p>${notes[i]}</p></div>`).join('')
 
-const components=["EC11 rotary encoders × 2","TCS34725 color sensors × 2","Power bank (67 W)","USB-C PD trigger","LM25116 buck converter (12 V to 5 V)","Power distribution block","12 V terminal block","5 V terminal block","GND terminal block","ESP32-S3 controller","TCA9548A I²C multiplexer","74HCT245 level shifter","Pogo pin contacts × 4","Rotary dial","Electromagnet","MOSFET driver","Ball casters × 3","Compression spring × 1","OLED displays × 2","WS2812B center strip","WS2812B inner ring (left)","WS2812B outer ring (right)","WS2812B short strips × 4","Buzzer"]
+const components=["EC11 rotary encoders × 2","TCS34725 color sensor × 1 (enemy side)","Power bank (67 W)","USB-C PD trigger","LM25116 buck converter (12 V to 5 V)","Power distribution block","12 V terminal block","5 V terminal block","GND terminal block","ESP32-S3 controller","TCA9548A I²C multiplexer","74HCT245 level shifter","Pogo pin contacts × 4","Rotary dial","Electromagnet","MOSFET driver","Ball casters × 3","Compression spring × 1","OLED displays × 2","WS2812B center strip","WS2812B inner ring (left)","WS2812B outer ring (right)","WS2812B short strips × 4","Buzzer"]
 const oval=(x,y,w,h)=>`M${x-w} ${y}a${w} ${h} 0 1 0 ${2*w} 0a${w} ${h} 0 1 0 -${2*w} 0Z`
 const shapes=[
 'M658 107L678 96Q688 98 684 110L666 120Z M620 163L641 153Q653 151 650 165L629 178Z',
-'M214 50L224 29V50Z M594 126L606 105V130L600 137Z',
+'M214 50L224 29V50Z',
 'M350 609L363 581L419 592L431 604L420 624Z',
 'M395 476L406 456L420 461L411 479Z',
 'M288 482L302 456L347 465L334 491Z',
@@ -75,7 +75,7 @@ heroes.forEach(([id,name],i)=>{
  $('.elements').append(btn)
 })
 $('.elements button').click()
-$('.guide').innerHTML=['登錄宇航員｜將玩具放在玩家平台中央，辨識顏色後按下確認。多人遊玩時選「新增玩家」，依序登錄。','指定怪獸｜把全隊選好的物品放到敵人平台，確認元素。','轉動輪盤｜依螢幕提示派出宇航員，喊出招式。等輪盤停穩，再看指針指向哪一格。','送出結果｜轉動旋鈕選擇相同圖示，按下送出。燈光從玩家端移向怪獸，代表宇航員發動攻擊。','判斷勝負｜生命歸零的宇航員退場。全員退場就挑戰失敗，敵人無法再戰則獲勝。光元素敵人會以 10% 生命復活，請等螢幕更新。'].map((s,i)=>`<div><img alt="" src="assets/i${[45,46,43,44,42][i]}.webp"><span>0${i+1}</span><strong>${s.split("｜")[0]}</strong><p>${s.split("｜")[1]}</p></div>`).join('')
+$('.guide').innerHTML=['登錄宇航員｜將玩具放在敵人平台中央，辨識顏色後按下確認。多人遊玩時選「新增玩家」，依序登錄。','指定怪獸｜把全隊選好的物品放到敵人平台，確認元素。','轉動輪盤｜依螢幕提示將宇航員放上玩家平台，喊出招式。等輪盤停穩，再看指針指向哪一格。','送出結果｜轉動旋鈕選擇相同圖示，按下送出。燈光從玩家端移向怪獸，代表宇航員發動攻擊。','判斷勝負｜生命歸零的宇航員退場。全員退場就挑戰失敗，敵人無法再戰則獲勝。光元素敵人會以 10% 生命復活，請等螢幕更新。'].map((s,i)=>`<div><img alt="" src="assets/i${[45,46,43,44,42][i]}.webp"><span>0${i+1}</span><strong>${s.split("｜")[0]}</strong><p>${s.split("｜")[1]}</p></div>`).join('')
 $('.wheel').innerHTML=['閃避｜攻擊轉向其他隊友','招架｜將傷害的 50% 反彈給敵人','雙倍｜造成兩倍攻擊傷害','盾｜抵擋敵人攻擊','普通｜以目前攻擊力出招','無效｜攻擊未命中'].map((s,i)=>`<div><img alt="" src="assets/i${47+i}.webp">${s}</div>`).join('')
 const scenes=all('.scene'),mobile=matchMedia('(max-width: 1024px), (max-height: 680px), (pointer: coarse)'),story=$('.story'),loop=$('#loop')
 let current=-1,manual=false
@@ -147,11 +147,17 @@ if(location.hash)requestAnimationFrame(()=>jump(location.hash,false))
 
 all('.gallery').forEach(g=>{
  const strip=g.querySelector('.strip'),n=strip.children.length
+ const status=document.createElement('div')
+ status.className='slideStatus'
+ status.innerHTML='<span>左右滑動</span><i></i>'
+ status.append(g.querySelector('output'))
+ g.append(status)
  const index=()=>Math.round(strip.scrollLeft/strip.clientWidth)
  function refresh(){
  const i=Math.min(n-1,Math.max(0,index()||0))
  const media=strip.children[i]
  g.querySelector('.legend').textContent=media.dataset.topic
+ status.style.setProperty('--progress',100*(i+1)/n+'%')
  g.querySelector('output').textContent=(i+1)+' / '+n
  strip.querySelectorAll('video').forEach(v=>{if(v!==strip.children[i])v.pause()})
  }

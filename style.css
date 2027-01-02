@@ -519,3 +519,15 @@ aside{height:var(--bar);padding-top:env(safe-area-inset-top)}
 #parts .parts button{font-size:clamp(14px,1.95dvh,19px);min-height:44px}
 #parts .parts button:hover{background:transparent}
 }
+
+#top .cover-content{position:absolute;inset:0;height:auto;width:100%;pointer-events:none}
+#top #cover-title{position:absolute;top:50%;transform:translateY(-50%);margin:0}
+#top #full{position:absolute;left:0;background:transparent;border:0;border-radius:0}
+#parts .diagram path.lit{opacity:.48;filter:none}
+.slideStatus{display:none}
+@media(any-pointer:coarse),(max-width:1024px){
+.deck .showcase .legend{padding-bottom:54px}
+.slideStatus{position:absolute;bottom:18px;left:5.5%;right:5.5%;display:flex;align-items:center;gap:14px;pointer-events:none;color:white;font-size:13px;letter-spacing:.06em;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #000}
+.slideStatus i{flex:1;height:2px;background:linear-gradient(to right,white var(--progress),#ffffff50 var(--progress))}
+.slideStatus output{display:block}
+}
