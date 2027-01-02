@@ -568,4 +568,4 @@ aside{height:var(--bar);padding-top:env(safe-area-inset-top)}
  .frame .brand .logo{filter:brightness(0);transition:filter .45s}
  .dark .frame .brand .logo{filter:brightness(1)}
 }
-#about .inside p:last-child{font-size:1.12em;line-height:1.295;text-wrap:pretty}
+#about .inside p:last-child{text-wrap:pretty}
