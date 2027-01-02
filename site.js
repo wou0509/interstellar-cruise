@@ -240,41 +240,44 @@ const visibility=new IntersectionObserver(entries=>{
 all('.veil').forEach(s=>visibility.observe(s))
 
 
-// A trackpad gesture may continue sending small deltas long after release.
-let wheelDir=0,lastWheel=-Infinity,wheelDistance=0,stepped=false
-function resetGesture(){
- wheelDistance=0
- stepped=false
-}
-
+// Throttle by actual page turns, not by the last wheel event.
+let wheelDir=0,lastWheel=-Infinity,lastTurn=-Infinity,wheelDistance=0,peakDelta=0
 window.addEventListener('wheel',e=>{
  if(mobile.matches||e.ctrlKey||!e.deltaY||Math.abs(e.deltaX)>=Math.abs(e.deltaY)||!e.cancelable)return
  const dir=Math.sign(e.deltaY),now=performance.now()
  const delta=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?innerHeight:1)
- if(now-lastWheel>155||dir!==wheelDir)resetGesture()
+ const amount=Math.abs(delta),gap=now-lastWheel
+ if(dir!==wheelDir||gap>160){
+  lastTurn=-Infinity
+  peakDelta=0
+  if(dir!==wheelDir||gap>900)wheelDistance=0
+ }
  lastWheel=now
  wheelDir=dir
  e.preventDefault()
- if(stepped)return
- const bar=mobile.matches?$('aside').offsetHeight:0
+ // Ignore fading momentum, but allow sustained input to advance again.
+ peakDelta=Math.max(amount,peakDelta*Math.exp(-gap/600))
+ if(now-lastTurn<360)return
+ if(now-lastTurn<950&&amount<peakDelta*.55)return
  const max=document.documentElement.scrollHeight-innerHeight
  const ranges=[$('#top'),...scenes].map((el,i)=>{
-  const r=el.getBoundingClientRect(),start=Math.min(max,scrollY+r.top-(i?bar:0))
+  const r=el.getBoundingClientRect(),start=Math.min(max,scrollY+r.top)
   return [start,Math.min(max,Math.max(start,scrollY+r.bottom-innerHeight))]
  })
  ranges.push([max,max])
  const y=scrollY,within=ranges.find(([a,b])=>y>=a-1&&y<=b+1&&b>a+2&&(dir>0?y<b-1:y>a+1))
  if(within){
-  stepped=dir>0?y+delta>=within[1]:y+delta<=within[0]
+  if(dir>0?y+delta>=within[1]:y+delta<=within[0])lastTurn=now
   scrollTo({top:Math.max(within[0],Math.min(within[1],y+delta)),behavior:'instant'})
   return
  }
  const stops=ranges.flat()
  const target=dir>0?stops.find(v=>v>y+1):stops.reverse().find(v=>v<y-1)
  if(target===undefined)return
- wheelDistance+=Math.abs(delta)
- if(wheelDistance<24)return
- stepped=true
+ wheelDistance+=amount
+ if(wheelDistance<10)return
+ wheelDistance=0
+ lastTurn=now
  scrollTo({top:target,behavior:'instant'})
 },{passive:false})
 const fullButton=$('#full'),root=document.documentElement
