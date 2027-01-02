@@ -116,7 +116,8 @@ function activate(i){
 function update(){
 
  if(mobile.matches&&wheelPanel&&Math.abs(wheelPanel.getBoundingClientRect().top-56)>4)wheelPanel=null
- const r=story.getBoundingClientRect(),height=$('.frame').offsetHeight
+ const r=story.getBoundingClientRect()
+ if(!mobile.matches)story.style.setProperty('--rail-top',Math.max(r.top,Math.min(0,r.bottom-innerHeight))+'px')
  let i=scenes.findLastIndex(s=>s.getBoundingClientRect().top<=innerHeight*.4)
  activate(Math.max(0,Math.min(scenes.length-1,i)))
  const f=Math.max(0,Math.min(1,1-r.top/$('#top').offsetHeight))
@@ -133,7 +134,14 @@ function jump(hash,smooth=true,byWheel=false){
 all('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();history.pushState(null,'',a.hash);jump(a.hash)})
 onpopstate=()=>jump(location.hash||'#top',false)
 onscroll=update
-onresize=()=>{current=-1;update()}
+onresize=()=>{
+ const active=scenes[current]
+ if(!mobile.matches&&active&&story.getBoundingClientRect().top<=0){
+  const top=active.getBoundingClientRect().top
+  if(Math.abs(top)<innerHeight*.5)scrollBy({top,behavior:'instant'})
+ }
+ current=-1;update()
+}
 document.onvisibilitychange=update
 document.onkeydown=e=>{
  if(mobile.matches||e.target.closest('button,video,[role=button]'))return
@@ -149,7 +157,7 @@ all('.gallery').forEach(g=>{
  const strip=g.querySelector('.strip'),n=strip.children.length
  const status=document.createElement('div')
  status.className='slideStatus'
- status.innerHTML='<span>左右滑動</span><i></i>'
+ status.innerHTML='<i></i>'
  status.append(g.querySelector('output'))
  g.append(status)
  const index=()=>Math.round(strip.scrollLeft/strip.clientWidth)
@@ -231,12 +239,12 @@ const visibility=new IntersectionObserver(entries=>{
 all('.veil').forEach(s=>visibility.observe(s))
 
 
-let wheelTime=-Infinity,wheelDir=0,settling=0
+let wheelDir=0,settling=0
 window.addEventListener('wheel',e=>{
  if(e.ctrlKey||!e.deltaY||Math.abs(e.deltaX)>=Math.abs(e.deltaY)||!e.cancelable)return
  const dir=Math.sign(e.deltaY),now=performance.now()
- const tail=dir===wheelDir&&(now<settling||now-wheelTime<115)
- wheelTime=now;wheelDir=dir
+ const tail=dir===wheelDir&&now<settling
+ wheelDir=dir
  e.preventDefault()
  if(tail)return
  const bar=mobile.matches?$('aside').offsetHeight:0
@@ -248,7 +256,7 @@ window.addEventListener('wheel',e=>{
  ranges.push([max,max])
  const y=scrollY,within=ranges.find(([a,b])=>y>=a-1&&y<=b+1&&b>a+2&&(dir>0?y<b-1:y>a+1))
  if(within){
-  wheelTime=-Infinity
+  settling=0
   const delta=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?innerHeight:1)
   scrollTo({top:Math.max(within[0],Math.min(within[1],y+delta)),behavior:'instant'})
   return
@@ -256,8 +264,8 @@ window.addEventListener('wheel',e=>{
  const stops=ranges.flat()
  const target=dir>0?stops.find(v=>v>y+1):stops.reverse().find(v=>v<y-1)
  if(target===undefined)return
- settling=now+360
- scrollTo({top:target,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
+ settling=now+320
+ scrollTo({top:target,behavior:'instant'})
 },{passive:false})
 const fullButton=$('#full'),root=document.documentElement
 const enterFull=root.requestFullscreen||root.webkitRequestFullscreen

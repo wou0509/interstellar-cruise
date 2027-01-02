@@ -531,3 +531,9 @@ aside{height:var(--bar);padding-top:env(safe-area-inset-top)}
 .slideStatus i{flex:1;height:2px;background:linear-gradient(to right,white var(--progress),#ffffff50 var(--progress))}
 .slideStatus output{display:block}
 }
+
+@media(min-width:1025px) and (min-height:681px) and (pointer:fine){
+ html{scroll-snap-type:none}
+ .frame>aside{position:fixed;left:0;top:var(--rail-top,100vh);width:26%;height:100vh;z-index:4;background:var(--paper);transition:background .45s,color .45s}
+ .frame>.deck{grid-column:2}
+}
